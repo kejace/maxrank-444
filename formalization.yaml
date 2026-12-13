@@ -17,7 +17,9 @@ project:
     - "Kristoffer Josefsson"
 
 classification:
-  arxiv: []
+  arxiv:
+    - "math.AG"
+    - "math.CO"
   msc2020:
     - "15A69"
     - "15A21"
@@ -33,11 +35,55 @@ sources:
         role: "author"
     id: "maxrank-444-2026"
     type: "original-proof"
-    location: "paper/maxrank444.tex"
+    location: "paper/maxrank444.tex (Theorem 1.1, Proposition 2.2)"
     relationship: "formalizes"
-    note: "Companion 32-page manuscript included under paper/."
+    note: "Companion 32-page manuscript included under paper/. Theorem 1.1 (MaxR_ℂ(4,4,4) = 8) is the new main result; Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) is proved independently as the three-slice reduction."
     license: "Apache-2.0"
     author_endorsement: "participated"
+  - title: "Typical tensorial rank"
+    authors:
+      - "Thomas Lickteig"
+    id: "Linear Algebra Appl. 69 (1985), 95-120"
+    type: "article"
+    relationship: "background"
+    note: "Establishes the generic complex tensor rank 7 for 4 × 4 × 4 tensors; Theorem 1.1 shows the maximal rank exceeds the generic rank by one."
+    author_endorsement: "not-contacted"
+  - title: "On the maximal multiplicative complexity of a family of bilinear forms"
+    authors:
+      - "M. D. Atkinson"
+      - "N. M. Stephens"
+    id: "Linear Algebra Appl. 27 (1979), 1-8"
+    type: "article"
+    relationship: "background"
+    note: "Classical upper bounds on maximal tensor rank."
+    author_endorsement: "not-contacted"
+  - title: "Bounds on the ranks of some 3-tensors"
+    authors:
+      - "M. D. Atkinson"
+      - "S. Lloyd"
+    id: "Linear Algebra Appl. 31 (1980), 19-31"
+    type: "article"
+    relationship: "background"
+    note: "Classical even-slice and sub-format bounds for 3-tensors, including the three-slice bound MaxR_ℂ(4,4,3) ≤ 7, which is proved independently here (Maxrank444Challenge.maxRankLe_complex_443_seven, not assumed)."
+    author_endorsement: "not-contacted"
+  - title: "About the maximal rank of 3-tensors over the real and the complex number field"
+    authors:
+      - "Toshio Sumi"
+      - "Mitsuhiro Miyazaki"
+      - "Toshio Sakata"
+    id: "arXiv:0806.4048"
+    type: "article"
+    relationship: "background"
+    note: "Classical complex maximal-rank upper bound MaxR_ℂ(4,4,4) ≤ 10."
+    author_endorsement: "not-contacted"
+  - title: "Improved bounds 8 <= MaxR_C(4,4,4) <= 9 and complete singular-slice classification for 4x4x4 complex tensors"
+    authors:
+      - "Open Math Results"
+    id: "https://github.com/kolinhuang0427/open-math-results/tree/main/targets/atkinson-1980-max-rank-4x4x4-c"
+    type: "preprint"
+    relationship: "background"
+    note: "Unpublished 2026 manuscript proposing the interval [8, 9] over ℂ. Our lower bound uses its exterior-algebra witness and substitution argument (proved in Lean from scratch); our upper bound MaxR_ℂ(4,4,4) ≤ 8 is independent."
+    author_endorsement: "not-contacted"
 
 related_formalizations: []
 
@@ -49,6 +95,19 @@ status:
     - "propext"
     - "Classical.choice"
     - "Quot.sound"
+  main_results:
+    - declaration: "Maxrank444Challenge.exactMaxRank_444_eight"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "Maxrank444Challenge.maxRankLe_complex_443_seven"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -88,10 +147,10 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Backed by Maxrank444.exactMaxRank_444_eight."
-    - source: "Proposition (Maximal rank of complex 4 × 4 × 3 tensors is at most 7)"
+    - source: "Proposition 2.2 (Three slices: classical sub-format bound MaxR_ℂ(4, 4, 3) ≤ 7, proved independently)"
       lean: "Maxrank444Challenge.maxRankLe_complex_443_seven"
       module: "Challenge"
       status: "proved"
-      note: "Backed by Maxrank444.maxRankLe_complex_443_seven."
+      note: "Backed by Maxrank444.maxRankLe_complex_443_seven; independent Lean proof of the classical 3-slice reduction used in Theorem 1.1."
 
 acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."
