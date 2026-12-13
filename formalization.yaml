@@ -36,7 +36,7 @@ sources:
     id: "maxrank-444-2026"
     type: "original-proof"
     location: "paper/maxrank444.tex (Theorem 1.1, Proposition 2.2)"
-    relationship: "formalizes"
+    relationship: "other"
     note: "Companion 32-page manuscript included under paper/. Theorem 1.1 (MaxR_ℂ(4,4,4) = 8) is the new main result; Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) is proved independently as the three-slice reduction."
     license: "Apache-2.0"
     author_endorsement: "participated"
