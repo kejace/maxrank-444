@@ -35,9 +35,9 @@ sources:
         role: "author"
     id: "maxrank-444-2026"
     type: "original-proof"
-    location: "paper/maxrank444.tex (Theorem 1.1, Proposition 2.2)"
+    location: "paper/maxrank444.tex (Theorem 1.1)"
     relationship: "other"
-    note: "Companion 32-page manuscript included under paper/. Theorem 1.1 (MaxR_ℂ(4,4,4) = 8) is the new main result; Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) is proved independently as the three-slice reduction."
+    note: "Companion 32-page manuscript included under paper/. Challenge.lean pins Theorem 1.1 (MaxR_ℂ(4,4,4) = 8); the classical three-slice reduction Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) is proved independently inside the library as an internal ingredient."
     license: "Apache-2.0"
     author_endorsement: "participated"
   - title: "Typical tensorial rank"
@@ -64,7 +64,7 @@ sources:
     id: "Linear Algebra Appl. 31 (1980), 19-31"
     type: "article"
     relationship: "background"
-    note: "Classical even-slice and sub-format bounds for 3-tensors, including the three-slice bound MaxR_ℂ(4,4,3) ≤ 7, which is proved independently here (Maxrank444Challenge.maxRankLe_complex_443_seven, not assumed)."
+    note: "Classical even-slice and sub-format bounds for 3-tensors, including the three-slice bound MaxR_ℂ(4,4,3) ≤ 7, which is proved independently inside the library (Maxrank444.maxRankLe_complex_443_seven, not assumed) as an ingredient of Theorem 1.1."
     author_endorsement: "not-contacted"
   - title: "About the maximal rank of 3-tensors over the real and the complex number field"
     authors:
@@ -97,12 +97,6 @@ status:
     - "Quot.sound"
   main_results:
     - declaration: "Maxrank444Challenge.exactMaxRank_444_eight"
-      file: "Challenge.lean"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
-      comparator_config: "comparator.json"
-      literature_dependencies: []
-    - declaration: "Maxrank444Challenge.maxRankLe_complex_443_seven"
       file: "Challenge.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -147,10 +141,5 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Backed by Maxrank444.exactMaxRank_444_eight."
-    - source: "Proposition 2.2 (Three slices: classical sub-format bound MaxR_ℂ(4, 4, 3) ≤ 7, proved independently)"
-      lean: "Maxrank444Challenge.maxRankLe_complex_443_seven"
-      module: "Challenge"
-      status: "proved"
-      note: "Backed by Maxrank444.maxRankLe_complex_443_seven; independent Lean proof of the classical 3-slice reduction used in Theorem 1.1."
 
 acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."

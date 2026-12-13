@@ -37,8 +37,4 @@ def ExactMaxRank (K : Type*) [CommSemiring K] (m n p r : ℕ) : Prop :=
 theorem exactMaxRank_444_eight : ExactMaxRank ℂ 4 4 4 8 :=
   Maxrank444.exactMaxRank_444_eight
 
-/-- Sub-format bound: every complex `4 × 4 × 3` tensor has rank at most `7`. -/
-theorem maxRankLe_complex_443_seven : MaxRankLe ℂ 4 4 3 7 :=
-  Maxrank444.maxRankLe_complex_443_seven
-
 end Maxrank444Challenge

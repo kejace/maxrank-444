@@ -7,14 +7,10 @@ public import Mathlib.Basic.Complex.Basic
 /-!
 # Challenge: The maximal rank of a complex 4 × 4 × 4 tensor is eight
 
-Self-contained Mathlib-only statement module for Palomar Registry verification of:
-
-1. `Maxrank444Challenge.exactMaxRank_444_eight`:
-   Every complex `4 × 4 × 4` tensor is a sum of at most 8 simple tensors, and there exists
-   a complex `4 × 4 × 4` tensor that cannot be written as a sum of 7 simple tensors.
-2. `Maxrank444Challenge.maxRankLe_complex_443_seven`:
-   Every complex `4 × 4 × 3` tensor is a sum of at most 7 simple tensors (the Ja'Ja'–Atkinson–Lloyd
-   sub-format bound used in the small-slice reduction).
+Self-contained Mathlib-only statement module for Palomar Registry verification of
+`Maxrank444Challenge.exactMaxRank_444_eight` (Theorem 1.1):
+every complex `4 × 4 × 4` tensor is a sum of at most 8 simple tensors, and there exists
+a complex `4 × 4 × 4` tensor that cannot be written as a sum of 7 simple tensors.
 -/
 
 @[expose] public section
@@ -41,8 +37,5 @@ def ExactMaxRank (K : Type*) [CommSemiring K] (m n p r : ℕ) : Prop :=
 
 /-- Main theorem (Theorem 1.1): the maximal rank of a complex `4 × 4 × 4` tensor is `8`. -/
 theorem exactMaxRank_444_eight : ExactMaxRank ℂ 4 4 4 8 := by sorry
-
-/-- Sub-format bound: every complex `4 × 4 × 3` tensor has rank at most `7`. -/
-theorem maxRankLe_complex_443_seven : MaxRankLe ℂ 4 4 3 7 := by sorry
 
 end Maxrank444Challenge
