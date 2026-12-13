@@ -1,0 +1,2301 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,upref,booktabs,array}
+\usepackage{mathtools,microtype,tikz-cd}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={The maximal rank of a 4 × 4 × 4 tensor is eight},
+  pdfsubject={Tensor rank over algebraically closed fields of characteristic zero},
+  pdfkeywords={tensor rank, matrix pencils, cyclic algebras, Pfaffians}}
+\IfFileExists{gitrev.tex}{\input{gitrev.tex}}{\def\gitrev{unknown}}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\MaxR}{MaxR}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\Ann}{Ann}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Sym}{Sym}
+\newcommand{\kk}{\mathbb K}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Rk}{\mathrm R}
+\newcommand{\spn}[1]{\langle #1\rangle}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\mat}[1]{\begin{pmatrix}#1\end{pmatrix}}
+\newcommand{\smat}[1]{\left(\begin{smallmatrix}#1\end{smallmatrix}\right)}
+\newcommand{\J}{\mathcal J}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\title{The maximal rank of a \(4\times4\times4\) tensor is eight}
+\author{}
+\date{13 December 2026\\{\small commit \gitrev}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The maximal rank of a \(4\times4\times4\) tensor over an algebraically
+closed field of characteristic zero is eight, one more than the generic
+rank. Exterior multiplication on two generators attains the bound.
+For the upper bound we show that every four-dimensional matrix space
+lies in the span of eight rank-one matrices. The main construction
+uses a rank-one perturbation of a cyclic slice to obtain five terms.
+A binary Pfaffian selects a plane on which a residual pencil can be
+reduced to three terms. When the plane contains no cyclic vector, the
+determinant surface supplies a different decomposition.
+\end{abstract}
+
+\section{Introduction}
+
+The rank of a tensor is the least number of simple tensors summing to it.
+Write $\MaxR_{\kk}(m,n,p)$ for the largest rank in
+$\kk^m\otimes\kk^n\otimes\kk^p$.
+
+\begin{theorem}\label{thm:main}
+For every algebraically closed field $\kk$ of characteristic zero,
+\[
+                      \MaxR_{\kk}(4,4,4)=8 .
+\]
+In particular the complex maximum exceeds the generic rank by one.
+\end{theorem}
+
+The generic rank is $\lceil64/10\rceil=7$ by Lickteig's formula
+\cite{Lick}. The classical estimates \cite{AS,AL,SMS} give an upper
+bound of ten, using the even-slice bound of Atkinson and Lloyd
+\cite{AL}. An unpublished manuscript \cite{OMR} proposes the interval
+$[8,9]$ over $\mathbb C$. We use its exterior-algebra example and
+substitution argument, giving the details below. Our upper bound is
+independent of that manuscript.
+
+The exterior algebra on two generators is local of dimension $n=4$.
+Its multiplication has rank one above the lower bound $2n-1$ for
+local algebras \cite{Blaser}. For comparison, Yang \cite{Yang} reports
+a maximum of nine over $\mathbb F_2$ in the same format. In large
+complex cubic formats, Buczyński and Michałek \cite{BM} give the
+bound $n^2/3+O(n^{3/2})$.
+
+\paragraph{Formal verification.}
+The equality $\MaxR_{\mathbb C}(4,4,4)=8$ has been verified in Lean~4.
+The proof uses only propositional extensionality, classical choice and
+quotient soundness. It contains no unproved placeholders and relies on
+no trusted external evaluation.
+
+\paragraph{Field transfer (paper proof).}
+The lower bound works over any field. For the upper bound, embed the
+field generated over $\mathbb Q$ by the tensor entries into $\mathbb C$
+by sending a transcendence basis to algebraically independent numbers.
+The equations for eight summands then have a complex solution. By the
+weak Nullstellensatz they have one over the algebraic closure of the
+coefficient field, hence over $\kk$.
+
+\paragraph{Why five terms and three?}
+After the reductions of Sections~\ref{sec:pre} and~\ref{sec:der},
+the slice space contains $I$ and a cyclic matrix $M$. Make $M$
+self-adjoint for a suitable symmetric form. Subtracting a general
+self-adjoint rank-one matrix gives simple spectrum, so four diagonal
+units and the subtracted matrix account for $I,M$. Can we use these
+five matrices to give the remaining slices common left and right null
+lines? If the resulting three-by-three pencil has simple spectrum,
+three more terms suffice.
+
+Section~\ref{sec:absorb} constructs the null lines by lifting from a
+kernel plane selected by a binary Pfaffian. We treat degenerate
+Pfaffians in Section~\ref{sec:pf}, repeated eigenvalues of the residual
+pencil in Section~\ref{sec:cubic}, and planes without cyclic vectors in
+Sections~\ref{sec:noncyclic}--\ref{sec:quadric}. Section~\ref{sec:assembly}
+combines the choices. Throughout, general means on a nonempty Zariski
+open set. All pairings are bilinear.
+
+\section{Slices, pencils and a sharp example}\label{sec:pre}
+
+\begin{definition}[Rank of a slice space]
+For a matrix space $W$, let $\Rk(W)$ be the least number of rank-one
+matrices whose span contains $W$.
+\end{definition}
+If the slices $T_k$ span $W$, then $\Rk(T)=\Rk(W)$, since
+\[
+ T_k=\sum_{j=1}^r w_{kj}u_jv_j^T\ \text{for all }k
+ \quad\Longleftrightarrow\quad
+ T=\sum_{j=1}^r u_j\otimes v_j\otimes w_j .
+\]
+A slice is any contraction in one mode; the mode is deficient if its
+contraction map has nonzero kernel. We freely change bases and permute
+modes, and write $E_{ij}=e_i e_j^T$.
+
+\begin{lemma}[Diagonalizing a pencil]\label{lem:pencil}
+An $n\times n$ pencil $\spn{G,B}$ with $G$ invertible and $G^{-1}B$
+diagonalizable costs $n$ terms. In particular this holds if the binary
+determinant has $n$ distinct projective zeros, after choosing $G$.
+
+If a space $W\subset M_4(\kk)$ of dimension at most four contains
+such a two-dimensional pencil, then $\Rk(W)\le8$. Two rank-two
+members spanning a pencil with an invertible member suffice.
+\end{lemma}
+\begin{proof}
+Write $G^{-1}B=S\diag(\lambda_j)S^{-1}$. The same terms work for
+every member:
+\begin{equation}\label{eq:pencil}
+ sG+tB=\sum_{j=1}^n(s+t\lambda_j)(GSe_j)(e_j^TS^{-1}).
+\end{equation}
+Distinct determinant zeros give distinct eigenvalues of $G^{-1}B$.
+
+For $n=4$ make $G,B$ diagonal and complete the slices by $C,D$,
+padding with zeros. The four diagonal units let us replace the
+remaining pencil by
+\[
+ sC+tD-h\diag(s+t,2s+t,3s+t,4s+t).
+\]
+The leading determinant coefficient in $h$ has four simple zeros,
+so the discriminant is nonzero for general $h$. Apply \eqref{eq:pencil}
+again.
+
+If $G=sB_1+tB_2$ is invertible with both $B_i$ of rank two,
+$sG^{-1}B_1$ and $tG^{-1}B_2$ are complementary projections:
+their images span four-space and they sum to $I$.
+\end{proof}
+
+\begin{proposition}[Three slices]\label{prop:seven}
+$\MaxR_{\kk}(4,4,3)\le7$. Thus a deficient mode gives at most seven
+terms and a rank-one slice in any mode gives at most eight.
+\end{proposition}
+\begin{proof}
+A regular pencil of size $n\le4$ needs at most $n+1$ terms except
+possibly when its quotient is $J_2(\lambda)\oplus J_2(\lambda)$,
+which needs at most six. Here Jordan blocks have ones above the
+diagonal. Indeed one largest block for each distinct eigenvalue
+gives a cyclic direct sum by the Chinese remainder theorem. Changing
+the last column in a companion basis prescribes any simple spectrum
+at the cost of one term. The remaining blocks have size one except
+in the indicated case, where we change the two blocks separately.
+
+A singular four-by-four pencil $P=sB+tC$ needs at most five terms.
+If its maximum matrix rank is at most two, decompose $B,C$ separately.
+Otherwise take $B$ of rank three. In the presence of a common left
+or right kernel vector, transpose if necessary and delete a zero row.
+Reduce $B$ to $[I_3\ 0]$. The first three columns need four terms
+and the last column one. In the remaining case write
+$\adj P=hvw^T$ with $v,w$ homogeneous polynomial vectors, each with
+coprime entries. Indeed the adjugate has rank one over $\kk(s,t)$.
+Divide a nonzero column by its content. Primitivity forces all other
+columns to be polynomial multiples of this vector, and we extract
+the content of the row of multipliers. Both vector degrees are positive
+since they give kernel vectors. Their sum with $\deg h$ is three.
+General contractions of $v,w$ have simple zeros disjoint from each
+other and from the zeros of $h$. To see this, both systems are free
+of base points and have degree one or two. Two independent squares
+of linear forms have a sum with distinct zeros. Avoiding any given
+finite set excludes only finitely many hyperplanes. Hence for suitable
+$u,r$ and a further linear form $\ell$,
+\[
+                 \det(P+\ell ur^T)=\ell h(r^Tv)(w^Tu)
+\]
+has four simple zeros. The new pencil and the correction use five terms.
+
+Now consider three independent slices. If one, $A$, has rank at most
+two, the preceding bounds suffice except when it has rank two and
+the remaining pencil is exceptional. Normalize the latter to $I,C$
+with $C^2=0$ and $\rk C=2$. If any $C+tA$ is outside the exception,
+use the regular pair $I,C+tA$ together with $A$. Otherwise the
+$t^2$ coefficient in
+$(C+tA-\tr(C+tA)I/4)^2=0$ gives a square-zero matrix after subtracting
+the scalar part of $A$. This scalar is zero since $A$ is singular.
+Thus $A^2=0$, $\im A=\ker A$ and $\im C=\ker C$. If these planes
+coincide, $A,C$ induce isomorphisms from the same quotient to that
+plane. Some $C+tA$ has rank one by the binary determinant and
+independence. Its type $J_2(0)\oplus 0\oplus 0$ contradicts exceptionality.
+Otherwise write $A=R_1+R_2$ using an image basis whose first vector
+is outside $\ker C$. Both terms kill $\im A$. If $CR_1+R_1C=0$,
+the image line of $R_1$ is invariant under $C$, hence killed by it.
+Thus $C+R_1$ is traceless with nonzero square and is outside the
+exception. Use $I,C+R_1$ and the two terms $R_i$.
+
+If every nonzero slice has rank at least three, choose a singular
+one by homogeneity and put it in the form $A=\diag(I_3,0)$. Write
+the remaining pencil as $\smat{D&p\\q&d}$ in sizes $3,1$.
+When $d\ne0$ as a form, add $h\ell_i$ to the first three diagonal
+entries. The leading determinant coefficient is $\ell_1\ell_2\ell_3d$,
+which we can make square-free. This uses the three units already
+allocated to $A$ and four terms for the modified pencil. When $d=0$
+and $p$ or $q$ is identically zero, fill the missing column or row
+to make $d\ne0$, then project it away. Otherwise choose a third basis
+vector $v$ and dual row $w$ on the first three coordinates so $qv,wp$
+are independent. Independence and $wv\ne0$ are open conditions,
+after which one rescales. Independence is possible unless all entries
+of $p,q$ are multiples of one form. In that case a nonzero pencil
+member is supported on the leading three-by-three block, and subtracting
+an eigenvalue times $A$ gives rank at most two. In the independent
+case change only the first two diagonal entries. The leading coefficient
+is $-\ell_1\ell_2(qv)(wp)$, again giving seven terms.
+Dependent slices reduce to a pencil. The last assertions follow by
+changing modes and, for a rank-one slice, subtracting that slice.
+\end{proof}
+
+\begin{corollary}\label{cor:line}
+If $I\in W$ and $W$ has a common right or left eigenvector, then
+$\Rk(W)\le8$ in format $4\times4\times4$.
+\end{corollary}
+\begin{proof}
+Contracting with the vector gives a rank-one slice in the column or
+row mode, since $I$ ensures that the contraction is nonzero.
+\end{proof}
+
+\begin{proposition}[An identically singular mode]\label{prop:sing}
+If the determinant vanishes identically on a slice space in any mode,
+then $\Rk(T)\le8$.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:seven} and separate decompositions we need
+only treat a four-space of maximum matrix rank three. Normalize a
+rank-three slice so the general matrix is
+\[
+ \mat{tI_3+M(x)&u(x)\\ v(x)^T&0},\qquad x\in\kk^3 .
+\]
+The bottom right entry vanishes by the cubic coefficient in $t$.
+Expanding $v^T\adj(tI_3+M)u$ gives $v^TM^j u=0$ for $j=0,1,2$.
+The maps $u,v$ have rank at least two or the last column or row
+suffices. At least one has rank two since the product of the transpose
+of the coefficient matrix of $v$ with that of $u$ is skew of odd size.
+Over $\kk(x)$, either $Mu$ is proportional to $u$ or $u,Mu$ span
+$\ker v^T$, which is then $M$-invariant. After transposition if needed,
+$v^TM=\ell v^T$. Coprimality of the entries of $v$ makes $\ell$ a
+linear form or zero. Absorb it into $t$ to arrange $v^TM=0$.
+
+If $v$ has rank two, normalize $v=(-y,x,0)^T$ with new variables
+$x,y,z$. Then $u=(ax,ay,u_3)^T$ with $a\ne0$, and the top two rows
+of $M$ are $(x,y)^T h$ for a constant row $h$. Subtract $h_j/a$
+times the last column from column $j$ for $1\le j\le3$. The third
+column is supported only in row three, so Proposition~\ref{prop:seven}
+applies.
+
+If $v$ has rank three, first normalize $u=(x,y,0)^T$. Orthogonality
+and a scaling of the last row give $v^T=(-y,x,z)$, taking its last
+entry as $z$. Write $p=(x,y)^T$ and $r=(-y,x)$. Then
+\[
+              M=\mat{p h+z C\\-r C}
+\]
+for a constant row $h$ and a two-by-three matrix $C$. Indeed at
+$z=0$ the top two rows of $M$ are multiples of $p$ column by column.
+Subtract these, divide by $z$ and use $v^TM=0$.
+Subtract $h$ times the last column and write $C=[B\mid c]$.
+Subtract $c$ times the bottom row from the first two rows. With
+$t'=t-rc$ the extra top left term is
+$(rc)I_2-cr=p(c_2,-c_1)$, removable by the last column.
+Renaming $t'$ gives
+\begin{equation}\label{eq:sing}
+                    \mat{tI_2+zB&0&p\\-rB&t&0\\r&z&0}.
+\end{equation}
+Conjugating on the first two coordinates by $G\in\SL_2$ and replacing
+$p$ by $G^{-1}p$ conjugates $B$ by $G$, since $G$ preserves the
+alternating form. Rescale a conjugating matrix to take Jordan form.
+For diagonal $B$ the diagonal positions and $(4,3)$ account for
+$t,z$ with four terms. Each of $x,y$ needs one last-column term
+and one column supported on rows three and four.
+For $B=J_2(\lambda)$ subtract $\lambda$ times the $t$ slice from
+the $z$ slice and add $\lambda$ times row four to row three. The
+$x,y,z,t$ slices are now
+\[
+ E_{14}+E_{42},\quad E_{24}+E_{32}-E_{41},\quad E_{12}+E_{43},
+ \quad E_{11}+E_{22}+E_{33}.
+\]
+Let $B_j$ collect their $j$th columns in that order. Then
+$B_2=[e_4,e_3,e_1,e_2]$ and
+$B_2^{-1}(B_3+B_4)=\smat{0&I_2\\I_2&0}$, a nonscalar involution.
+Apply Lemma~\ref{lem:pencil} in this mode.
+\end{proof}
+
+\begin{proposition}[Exterior multiplication]\label{prop:witness}
+Over any field the tensor
+\[
+ T^*=(I,N,P,D),\qquad N=E_{13}+E_{24},\quad P=E_{14},\quad
+ D=E_{12}-E_{34}
+\]
+is equivalent to multiplication in the exterior algebra on two
+generators and has rank eight.
+\end{proposition}
+\begin{proof}
+In the basis $(yx,x,-y,1)$ these matrices are left multiplication
+by $1,x,yx,y$, respectively. Here $x^2=y^2=xy+yx=0$.
+For the upper bound the rows of the following table specify the
+three factors of eight summands, with vectors written horizontally.
+Their outer products sum to the indicated slices entry by entry
+over $\mathbb Z$ \cite[Section 4]{OMR}.
+\[
+\begin{array}{ccc}
+\toprule
+u&v&w\\ \midrule
+(0,1,-1,0)&(0,0,1,1)&(0,1,0,0)\\
+(1,-1,1,0)&(0,0,1,0)&(1,1,0,0)\\
+(-1,1,0,0)&(0,1,1,0)&(1,0,0,0)\\
+(1,0,0,0)&(0,1,0,0)&(1,0,0,1)\\
+(0,0,1,0)&(0,0,0,1)&(0,1,0,-1)\\
+e_1&e_1&e_1\\
+e_4&e_4&e_1\\
+e_1&e_4&e_3\\ \bottomrule
+\end{array}
+\]
+In any decomposition, two terms have independent pairs of coefficients
+in $P,D$, by independence of these slices. Adding multiples of $P,D$
+to $I,N$ eliminates both terms from the first two slices. The remaining
+terms span a space containing $X=I+aP+bD$ and $Y=N+cP+dD$. Since
+$DN=P$, $ND=-P$ and the other products of $N,P,D$ vanish,
+\[
+ X^{-1}=I-aP-bD,\quad Z=X^{-1}Y=N+(c-b)P+dD,\quad Z^2=0 .
+\]
+The minor on rows $1,2$ and columns $3,4$ is one in $Z$, so
+$\rk Z=2$.
+
+If $I,Z$ were in the span of five rank-one matrices (allow a zero
+term), Cauchy--Binet applied to the factorization of $I$ selects four
+with nonzero coefficients in $I$ and independent column and row
+factors. Their contribution $G=I-\alpha uv^T$ is invertible, with
+$uv^T$ the fifth term. Thus $D_0=G^{-1}(Z-\beta uv^T)$ is diagonalizable,
+being conjugate to the diagonal of coefficient ratios. It follows that
+$Z=D_0+uw^T$ with $w^T=\beta v^T-\alpha v^TD_0$.
+Set $H=\ker Z=\im Z$ and $H_0=H\cap\ker w^T$. Then
+$Z^{-1}H_0\cap\ker w^T$ has dimension at least $1+\dim H_0$ and
+its intersection with $H$ is $H_0$. For a vector $y$ in the difference,
+$0\ne D_0 y=Zy\in H_0\subset\ker D_0$, a contradiction. Hence at
+least six terms remain after the two eliminations.
+\end{proof}
+
+\section{Spaces of derogatory matrices}\label{sec:der}
+
+Henceforth we may suppose $W\subset\End(V)$ has dimension four,
+$V=\kk^4$, and $I\in W$, by normalizing an invertible slice.
+We may exclude rank-one slices in all modes and the pencils of
+Lemma~\ref{lem:pencil}. In particular there is no nonscalar
+diagonalizable member. We call these the standing exclusions.
+Every occurrence of a common right or left eigenline below gives
+the contraction of Corollary~\ref{cor:line}.
+
+\begin{definition}
+An endomorphism $M$ of a four-dimensional vector space $V$ is
+\emph{cyclic} if some $v\in V$ makes $v,Mv,M^2v,M^3v$ a basis of $V$.
+Otherwise $M$ is \emph{derogatory}.
+\end{definition}
+Equivalently, $M$ is cyclic if its minimal polynomial has degree four,
+or if there is one Jordan block for each distinct eigenvalue.
+
+\begin{lemma}\label{lem:linear}
+If every member of $W$ is derogatory, there is a linear form $\theta$
+on $W$ with $\theta(I)=1$ and $\rk(X-\theta(X)I)\le2$ throughout $W$.
+\end{lemma}
+\begin{proof}
+Let $X$ be the generic matrix over the polynomial ring $S=\kk[W]$
+with fraction field $L$. All maximal minors of the four vectorized
+columns $I,X,X^2,X^3$ vanish identically, since they vanish on $W$.
+Over $\overline L$ some eigenvalue has at least two Jordan blocks.
+The set of such eigenvalues is Galois invariant by the three-row
+minors of $X-\theta I$, and has size at most two.
+
+If there are two, $X$ is annihilated by their separable monic quadratic
+since the eigenspaces span. Its coefficients are fixed by Galois and
+integral over $S$, hence in $S$ by characteristic zero and integral
+closedness. The identity specializes at a nonscalar member with
+discriminant nonzero, contradicting the exclusions. Thus the unique
+such eigenvalue belongs to $S$ by the same reasoning. The factor
+$z-\theta(X)$ of $\det(zI-X)$ is homogeneous since the product is
+homogeneous (compare lowest and highest degrees). Hence $\theta$ is
+linear. The three-row minors vanish in $S$ and therefore at every
+point. At $I$ this forces $\theta(I)=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:one}
+In a linear space of matrices of rank at most one, either all images
+lie in one line or all row spaces lie in one line.
+\end{lemma}
+\begin{proof}
+Two nonzero outer products with both pairs of factors independent
+have a sum of rank two. If two column factors are independent, their
+row lines therefore agree. Every other nonzero column factor is
+independent of at least one of them.
+\end{proof}
+
+\begin{theorem}[Three-dimensional spaces of bounded rank]\label{thm:compression}
+Let $L\subset M_4(\kk)$ have dimension three and matrix ranks at most
+two. Then its images lie in a fixed plane, its elements kill a fixed
+plane, it maps a fixed hyperplane into a fixed line, or it is equivalent
+by row and column operations to the alternating three-by-three matrices
+padded with zeros.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:one} covers maximum rank one. Put a rank-two member
+$A$ in the form $I_2\oplus0$ and write another as
+$B=\smat{D&P\\Q&H}$. The bordered minors of $tA+B$ are
+\[
+ h t^2+(h\tr D-\gamma\beta)t+h\det D-\gamma\adj(D)\beta
+\]
+for a column $\beta$ of $P$, a row $\gamma$ of $Q$ and the
+corresponding entry $h$ of $H$. Thus $H=0$, $QP=0$ and
+$Q\adj(D)P=0$. If $P$ or $Q$ vanishes throughout we are done.
+Otherwise both have rank one generically by $QP=0$, hence rank at
+most one everywhere.
+
+If $P$ has a common image line, $Q$ kills it by density. Change the
+first two coordinates by similarity to write $P=e_1w^T$, $Q=ve_2^T$.
+Then $-D_{21}vw^T=0$ identically, whence $D_{21}=0$ by the integral
+domain property. The hyperplane with second coordinate zero maps into
+$\kk e_1$.
+
+Otherwise $P=s(B)w^T$ with $w$ fixed and $s$ onto $\kk^2$. The row
+line of $Q$ varies, being perpendicular to $s$ generically. Thus
+$Q=v\tau(B)^T$ with $v$ fixed and $\tau$ proportional pointwise to
+$Js$ for $J=\smat{0&-1\\1&0}$. The proportionality is constant.
+Indeed adding an element of $\ker s$ to preimages of two independent
+values shows that $\tau$ kills $\ker s$, and a linear endomorphism
+preserving every line is scalar. Absorb the scalar and choose bases
+on the last two coordinates to obtain a leading three-by-three block
+$\smat{D&s\\-(Js)^T&0}$, zero elsewhere.
+
+Use $s=(p,q)^T$ as coordinates on a complement of $A$ and arrange
+$D_{11}=0$ there by subtracting multiples of $A$. The last minor
+condition reads $p^2D_{21}-q^2D_{12}+pq(D_{22}-D_{11})=0$.
+Comparing the four coefficients gives the general block
+\[
+ \mat{t&\mu p&p\\ \lambda q&t-\lambda p+\mu q&q\\ q&-p&0}.
+\]
+Subtract $\mu$ times column three from column two and $\lambda$ times
+row three from row two. Taking rows in order $2,-1,-3$ (signs indicate
+negation) gives all alternating matrices.
+\end{proof}
+
+\begin{proposition}[All members derogatory]\label{prop:der}
+Under the standing exclusions, if every member is derogatory the tensor
+is equivalent to $T_\star=(I,X_1,X_2,X_3)$, where
+\[
+ X_1=2E_{11}+E_{12}-E_{21},\qquad X_2=E_{13}+E_{41},\qquad
+ X_3=E_{14}-E_{31}.
+\]
+In particular $\Rk(W)\le8$.
+\end{proposition}
+\begin{proof}
+Apply Theorem~\ref{thm:compression} to $L=\ker\theta$ from
+Lemma~\ref{lem:linear}. A common right or left null vector for $L$
+is a common eigenvector for $W=\kk I\oplus L$. This eliminates
+all but the hyperplane case, say $L(H)\subset\kk u$. If $u\in H$,
+a row annihilating $H$ is a common left eigenvector. Otherwise choose
+the decomposition $\kk u\oplus H$ by similarity. Members take the form
+\[
+                \mat{t+\ell^Tx&(Rx)^T\\Cx&tI_3}.
+\]
+A left null vector of $R$ or $C$ gives a common right or left
+eigenvector, respectively. Reparametrize so $R=I_3$ and keep the
+letters $C,\ell$ for the new invertible matrix and column.
+At $t=0$ the characteristic polynomial is
+$z^2(z^2-(\ell^Tx)z-x^TCx)$. Since a skew matrix of odd size is
+singular, $x^TCx$ is not identically zero. If the quadratic discriminant
+were nonzero generically, the two roots would be distinct and nonzero
+generically. The zero eigenspace has dimension at least two, giving a
+forbidden diagonalizable member. Consequently
+$C=-\ell\ell^T/4+K$ with $K$ skew of rank two and
+$\ell\notin\im K$.
+
+Take $k$ spanning $\ker K$, so $k^T\ell\ne0$. The restriction of
+$K$ to $\ell^\perp$ is nondegenerate since this plane complements
+the radical. Choose a basis $g_2,g_3$ there with $g_2^TKg_3=-1$.
+Let $G$ have rows $2k^T/(k^T\ell),g_2^T,g_3^T$.
+Conjugating by $\diag(1,G)$ on the left and its inverse on the right
+and putting $x=G^Tx'$ gives
+$G\ell=2e_1$, $GCG^T=-E_{11}+E_{32}-E_{23}$, exactly $T_\star$.
+
+Here is a rational certificate. Set $R_j=a_j b_j^T$ with
+$R_{4+i}=E_{ii}$ for $1\le i\le4$ and
+\[
+\begin{array}{ccl}
+ j&a_j^T&b_j^T\\\midrule
+ 1&(-10,0,-3,24)&(1,0,0,3)/24\\
+ 2&(-12,0,-9,0)&(-7,0,-6,-3)/36\\
+ 3&(-6,0,9,0)&(-13,0,12,-3)/72\\
+ 4&(1,-1,0,0)&(1,1,0,0).
+\end{array}
+\]
+Multiplication gives
+\begin{align*}
+ I&=R_5+R_6+R_7+R_8, & X_1&=R_4+R_5+R_6,\\
+ X_2&=R_1+R_2+R_3-3(R_5+R_7+R_8),&
+ X_3&=(2R_2+4R_3)/3-3(R_5+R_7).
+\end{align*}
+\end{proof}
+
+\section{A criterion for an eight-term decomposition}\label{sec:absorb}
+
+\subsection{The cyclic algebra and its symmetric forms}
+By Proposition~\ref{prop:der} we may choose a cyclic matrix $M\in W$.
+Cyclicity is open by the minors in Lemma~\ref{lem:linear}.
+Fix $W=\spn{I,M,A_1,A_2}$.
+
+\begin{definition}[Cyclic algebra]
+Put $m(z)=\det(zI-M)$ and $R=\kk[z]/(m)$. For a cyclic vector $v$
+identify $R$ with $V$ by $h\mapsto h(M)v$. Write $L_h$ for
+multiplication by $h$ on $R$, so $M=L_z$.
+\end{definition}
+A vector $h$ is cyclic precisely when $hR=R$, that is, when $h$ is a unit.
+The centralizer of $M$ consists of these operators, since a commuting
+operator is determined by its value at $1$. For an eigenvalue $\theta$ set
+\[
+ g_\theta=z-\theta,\qquad e_\theta=m/g_\theta\bmod m,\qquad
+ \rho_\theta(x)=x(\theta),\qquad H_\theta=g_\theta R .
+\]
+Here $e_\theta$ denotes a socle vector when the index is an eigenvalue.
+Every ideal is generated by a divisor of $m$ by lifting to $\kk[z]$.
+The one-dimensional ideals are exactly $\kk e_\theta$, since
+$x e_\theta=\rho_\theta(x)e_\theta$, and every nonzero ideal contains
+one. The nonunits are the union of the $H_\theta$. In particular a
+plane contains a cyclic vector precisely when it is contained in
+none of these hyperplanes.
+
+The symmetrizers $\Sigma_M=\{\omega=\omega^T:\omega M=M^T\omega\}$
+are exactly the forms $\omega_\phi(x,y)=\phi(xy)$ for $\phi\in R^*$,
+by transferring powers of $M$ between the arguments. Their radicals
+are ideals, so nonsingularity means $\phi(e_\theta)\ne0$ at every root.
+For a nonsingular form write $\pair{x}{y}=\phi(xy)$, $x^*=x^T\omega$,
+and $A^*=\omega^{-1}A^T\omega$. For any ideal $J$,
+$J^\perp=\Ann J$ since orthogonality also tests every multiple.
+For a fixed nonsingular form we can choose the cyclic vector so that
+$\phi$ extracts the cubic coefficient in the representative of degree
+less than four. Indeed this coefficient functional gives a perfect
+pairing by testing a polynomial of degree $j$ against $z^{3-j}$.
+Any other perfect pairing is obtained by inserting a unit $h$ in
+the product. Change the cyclic vector by $h^{-1/2}$, available by
+taking square roots of the local constants and applying the finite
+binomial series in the Chinese remainder factors.
+
+\begin{definition}[Pfaffian pencil]
+For $\omega\in\Sigma_M$ set
+\[
+ S_\omega(A)=\omega A-A^T\omega,\qquad
+ q_\omega(s,t)=\Pf S_\omega(sA_1+tA_2),
+\]
+where $\Pf S=S_{12}S_{34}-S_{13}S_{24}+S_{14}S_{23}$.
+The binary quadratic lives on $W/\spn{I,M}$, up to a volume factor.
+\end{definition}
+Since $S_\omega(A)(x,y)=\phi(xAy-yAx)$, the common kernel of
+$A\mapsto S_\omega(A)$ over all forms is $\kk[M]$: take $x=1$ and
+vary $\phi$.
+
+When nonzero, take a representative $A$ of a projective root, including
+a possible root at infinity, and choose $D$ transverse with
+$\Pf S_\omega(D)\ne0$. At a simple root $S_\omega(A)$ has rank two,
+as the Pfaffian has zero derivative at the zero matrix. Whenever the
+rank is two, write $K=\ker S_\omega(A)$. In a basis beginning with
+$K$, the coefficient of $\eta$ in $\Pf S_\omega(A-\eta D)$ is a
+nonzero multiple of the only independent entry of $S_\omega(D)|_K$.
+Thus at a double root $K$ is a maximal isotropic plane for $S_\omega(D)$
+and
+\begin{equation}\label{eq:Y}
+              x\longmapsto Y_x=\omega^{-1}S_\omega(D)x
+                    \quad\text{is an isomorphism } K\longrightarrow K^\perp.
+\end{equation}
+Adding a multiple of $A$ modulo $I,M$ to $D$ leaves $Y_x$ unchanged
+on $K$. Scaling the transverse direction only scales this map.
+
+\subsection{Resolvent coordinates}
+\begin{lemma}[Condition (C2)]\label{lem:C2}
+Fix a nonsingular $\omega$ and any $x\ne0$. For general $u$ the operator
+$F=M-uu^*$ has four distinct eigenvalues $\mu_i$ disjoint from the
+spectrum of $M$. The vectors $r_i=(M-\mu_i I)^{-1}u$ form an orthogonal
+basis $R_u=[r_1|\cdots|r_4]$ with $u^*r_i=1$. All entries of
+$p=R_u^{-1}x$ and their sum $\sigma=u^*x$ are nonzero.
+\end{lemma}
+\begin{proof}
+Normalize $\phi$ to the cubic coefficient and write hats for the
+representatives of degree at most three.
+For an indeterminate $s$ one has
+\[
+\phi\big(y(s-z)^{-1}\big)=\frac{\widehat y(s)}{m(s)} .
+\]
+Indeed $(s-z)^{-1}$ is represented by $(m(s)-m(z))/((s-z)m(s))$, and the divided difference of $\widehat y$ has degree at most two in $z$. The rank-one determinant formula, obtained by multilinearity in the columns, now gives
+\begin{equation}\label{eq:secular}
+F=M-uu^*,\qquad \det(sI-F)=m(s)+\widehat{u^2}(s).
+\end{equation}
+Choose a unit $w$ with $\phi(wx)\ne0$ and set $u=tw$, $t\ne0$.
+The roots form the fiber of $m/\widehat{w^2}$ over $-t^2$, disjoint
+from the old spectrum by coprimality. Avoid the finitely many critical
+values (characteristic zero) and the images of the zeros of
+$\widehat{wx}$. Then all roots are simple and $\phi(ux)\ne0$.
+
+At each remaining root $\mu_i$, put $r_i=(M-\mu_i I)^{-1}u$. We have
+\[
+u^*r_i=1,\qquad Fr_i=\mu_i r_i,\qquad
+ r_i^*x=-\widehat{ux}(\mu_i)/m(\mu_i)\ne0 .
+\]
+Self-adjointness of $F$ gives orthogonality and nondegeneracy gives
+$d_i=r_i^*r_i\ne0$. Thus $p_i=r_i^*x/d_i$ and $\one^Tp=u^*x$.
+These are polynomial nonvanishings by the discriminant, resultants and
+the pairing.
+\end{proof}
+
+Since $u=\sum_i r_i/d_i$ with $d_i=r_i^*r_i\ne0$, $u$ is cyclic for
+$F$. Let $J_y$ commute with $F$ and send $u$ to $y$. This uniquely
+specifies
+\begin{equation}\label{eq:krylov}
+ J_y=[y,Fy,F^2y,F^3y]\,[u,Fu,F^2u,F^3u]^{-1}
+     =R_u\diag(r_i^*y)R_u^{-1}.
+\end{equation}
+In particular these maps are self-adjoint, commute with each other
+and satisfy $J_yw=J_wy$.
+
+\begin{lemma}[The residual operator]\label{lem:operator}
+Put $B_j=R_u^T\omega jR_u$, $S_j=B_j-B_j^T$ for $j=A,D$, and
+\[
+ N_j(p)=B_j-\diag\big((p^TB_j)_i/p_i\big).
+\]
+For $x\in K$ satisfying Lemma~\ref{lem:C2}, with $p=R_u^{-1}x$,
+\begin{equation}\label{eq:Tx}
+          R_u\diag(p)N_A(p)R_u^{-1}=T_x=J_xA-J_{Ax}.
+\end{equation}
+This operator kills $x$ and maps into $u^\perp$.
+\end{lemma}
+\begin{proof}
+Since $R_u^{-1}=\diag(1/d_i)R_u^T\omega$ and $A^*x=Ax$, we have
+\begin{align*}
+ R_u^{-1}J_x A R_u
+ &=\diag(d_i p_i)\diag(1/d_i)R_u^T\omega A R_u=\diag(p)B_A,\\
+ (p^TB_A)_i&=x^*Ar_i=(A^*x)^*r_i=r_i^*Ax,\\
+ R_u^{-1}J_{Ax}R_u&=\diag\big((p^TB_A)_i\big).
+\end{align*}
+Subtract. The kernel and image assertions follow from
+$N_A(p)p=S_Ap=0$ and $p^TN_A(p)=0$.
+\end{proof}
+
+\subsection{The three tests}
+Since $u^*x\ne0$, the line killed by $T_x$ is complementary to its
+target $u^\perp$. In this splitting,
+\[
+ V=\kk x\oplus u^\perp,\qquad
+ T_x=\mat{0&0\\0&T_x|_{u^\perp}} .
+\]
+Thus only one zero must be removed, even if the restriction is singular.
+
+\pagebreak[3]
+\begin{definition}[Absorption data]
+For a rank-two root (that is, $\rk S_\omega(A)=2$), choose a basis
+$x,k$ of $K$ and a perturbation vector $u$ satisfying (C2) below.
+Write $p_0=R_u^{-1}x$ and $k'=R_u^{-1}k$. The three tests are:
+\begin{description}
+\item[(C1)] The root is simple, or the following variant (C1$'$) holds.
+The root is double and
+\begin{equation}\label{eq:b}
+                b=(k')^TN_A(p_0)\diag(p_0)S_Dp_0\ne0 .
+\end{equation}
+\item[(C2)] The data $u,x\in V$, $0\ne x\in K$, satisfy the conclusions
+of Lemma~\ref{lem:C2}. Normalize $x$ by $u^*x=1$, so $\one^Tp_0=1$.
+\item[(C3)] The \emph{quotient cubic}
+$\det(sI-T_x)/s=\det(sI-T_x|_{u^\perp})$ has three distinct roots.
+\end{description}
+\end{definition}
+Scaling $x$ scales $T_x$ and preserves the tests. A simple zero of
+the quotient cubic is allowed.
+
+\begin{proposition}[Rank-one absorption]\label{prop:abs}
+If the three conditions hold simultaneously, $\Rk(W)\le8$.
+\end{proposition}
+\begin{proof}
+We first spend five terms on $I,M$. The other two slices must then
+share three terms. We arrange this by making them factor through
+the same three-dimensional source and target.
+
+\smallskip\noindent\emph{The five terms.}
+Since $M=F+uu^*$ and $u^*R_u=\one^T$, the change of bases gives
+\begin{align*}
+ R_u^T\omega R_u&=\diag(d_i),\\
+ R_u^T\omega M R_u&=\diag(\mu_i d_i)+\one\one^T .
+\end{align*}
+Modulo the four diagonal units and $\one\one^T$ we may therefore
+replace $B_A,B_D$ by
+\[
+ L_1=N_A(p)-\eta N_D(p),\qquad L_2=H(p)+\eps N_D(p),
+ \qquad H(p)=\diag(1/p_i)-\one\one^T .
+\]
+This change is reversible for $\eps\ne0$. We start at $\eps=0$,
+where the second matrix is particularly simple.
+
+\smallskip\noindent\emph{Common null vectors.}
+Normalize $\one^Tp=1$. Both matrices already have left null row
+$p^T$. Seek a right null vector $p-z$ with $\one^Tz=0$. Since
+$N_j(p)p=S_jp$ and $H(p)p=0$, we obtain
+\begin{align*}
+ L_1(p-z)&=(S_A-\eta S_D)p-L_1z,\\
+ L_2(p-z)&=-\diag(1/p_i)z+\eps(S_Dp-N_D(p)z).
+\end{align*}
+Solving the second equation first gives the system
+\begin{equation}\label{eq:lift}
+ \begin{aligned}
+ \one^Tp&=1,\\
+ (I+\eps\diag(p)N_D(p))z&=\eps\diag(p)S_Dp,\\
+ G&=(S_A-\eta S_D)p-(N_A(p)-\eta N_D(p))z=0 .
+ \end{aligned}
+\end{equation}
+Summing the middle equation gives $\one^Tz=0$ automatically.
+Skew symmetry and $p^TL_1=0$ give $p^TG=0$, leaving just three
+scalar equations in the last line.
+
+\smallskip\noindent\emph{The residual pencil.}
+Put $E=[e_1-e_4,e_2-e_4,e_3-e_4]$ and let $P$ take the first three
+coordinates. The common right null line lets $L_i$ descend to
+$\overline L_i$. For $i=1,2$ the square commutes:
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+ \kk^3 \arrow[r,"C_i"] \arrow[d,"{[E]}"',"\sim"] &
+ \kk^3 \\
+ \kk^4/\kk(p-z) \arrow[r,"\overline L_i"'] &
+ \ker p^T \arrow[u,"P"',"\sim"]
+\end{tikzcd}
+\qquad C_i=PL_iE .
+\]
+Indeed $\one^T(p-z)=1$ makes $\im E=\one^\perp$ a complement to
+the null line, and $p_4\ne0$ makes $P$ invertible on the target.
+To apply Lemma~\ref{lem:pencil} we require
+\begin{equation}\label{eq:open}
+         \det C_2\ne0,\qquad \disc_s\det(sC_2-C_1)\ne0 .
+\end{equation}
+At $(p,z,\eta,\eps)=(p_0,0,0,0)$ the system holds and
+$H(p_0):\one^\perp\to\ker p_0^T$ has inverse $\diag(p_0)$.
+Consequently
+\[
+ E C_2^{-1}C_1=\diag(p_0)N_A(p_0)E,\qquad
+ (R_u E) C_2^{-1}C_1=T_x(R_u E)
+\]
+by \eqref{eq:Tx}. As $R_u E$ identifies $\kk^3$ with $u^\perp$,
+(C3) gives \eqref{eq:open}. It remains to move off $\eps=0$.
+
+\smallskip\noindent\emph{Lifting a simple root.}
+Choose a plane $L\subset\one^\perp$ complementary there to the line
+$\ker S_A\cap\one^\perp$. It complements $\ker S_A$ in four-space
+since $\one^Tp_0=1$. Restrict $p$ to $p_0+L$. Solve the middle
+equation of \eqref{eq:lift} by inversion, valid formally because the
+constant matrix is $I$. It suffices to test $G$ against a basis of
+$L$ and $k'$, as $p,k',L$ span and $p^TG=0$. Write $U$ for a basis matrix of $L$ and $p=p_0+Uq$.
+At $\eps=0$ we have $z=0$, so the Jacobian at $q=0,\eta=0$ is
+\[
+ D_{(q,\eta)}\mat{U^TG\\(k')^TG}
+ =\mat{U^TS_AU&-U^TS_Dp_0\\0&-(k')^TS_Dp_0}.
+\]
+The first block is invertible because $L$ complements the radical;
+the last entry is nonzero at a simple root by the linear Pfaffian
+coefficient. Call this matrix $J$ and put $\eps=s$. If a solution
+through degree $r-1$ leaves error $s^r h$ modulo $s^{r+1}$, add
+$-s^r J^{-1}h$ to $(q,\eta)$. Only the linearization at the base
+point contributes at degree $r$. Starting with $r=1$ gives a
+solution over $\kk[[s]]$.
+
+\smallskip\noindent\emph{What changes at a double root.}
+The scalar block vanishes but $U^TS_AU$ remains invertible. Apply the same recursion
+by total degree to the two $L$ tests with parameters $\eta,\eps$.
+At $\eps=0$ write $p=p_0+\eta y+O(\eta^2)$.
+Then $S_Ay=S_Dp_0$, since the two sides agree against $L$ and both
+kill $\ker S_A$ as rows by isotropy. The remaining equation is
+\[
+ (k')^TG=c\eta^2-b\eps+O(\eta^3,\eta\eps,\eps^2),\qquad
+ c=-(k')^TS_Dy .
+\]
+Indeed $(k')^TS_A=0$ removes the variation of $p$ from the linear
+$\eps$ coefficient, leaving \eqref{eq:b}. Also $p_0^TS_Dy=0$ by
+$S_Ay=S_Dp_0$ and skew symmetry. If $c=0$, then $y$ belongs to the
+$S_D$-orthogonal of $\ker S_A$, equal to $\ker S_A$ by maximal
+isotropy. This contradicts $S_Dp_0\ne0$. Now put $\eps=s^2$ and $\eta=s\zeta$. The last test becomes
+\[
+ s^{-2}(k')^TG=c\zeta^2-b+O(s)=0 .
+\]
+At either solution of $c\zeta^2=b$ the derivative $2c\zeta$ is
+nonzero by (C1$'$). The same recursion, now scalar, finishes the lift.
+
+\smallskip\noindent\emph{Finite specialization.}
+Clear denominators in \eqref{eq:lift}. Invert $\eps$, the $p_i$,
+the determinants of the middle matrix and of $[p,k',L]$ (using a
+basis of $L$), and both expressions in \eqref{eq:open} by adjoining
+one inverse for their product. The formal solution gives a point
+over $\kk((s))$: all factors except $\eps$ have nonzero constant
+term. The ideal is therefore proper, so the weak Nullstellensatz
+gives a point over $\kk$ with $\eps\ne0$.
+
+\smallskip\noindent\emph{The three remaining terms.}
+Let $U_p=(P|_{\ker p^T})^{-1}$ and $Q_z=P(I-(p-z)\one^T)$.
+Since $EQ_z$ projects onto $\one^\perp$ along $p-z$, the square gives
+$L_i=U_pC_iQ_z$. With $C_2^{-1}C_1=S\diag(\lambda_j)S^{-1}$,
+formula \eqref{eq:pencil} lifts to
+\[
+ sL_2+tL_1=\sum_{j=1}^3(s+t\lambda_j)
+          (U_p C_2 S e_j)(e_j^T S^{-1}Q_z).
+\]
+Recover $N_D=(L_2-H)/\eps$ and $N_A=L_1+\eta N_D$. Undoing the
+basis changes gives the promised eight terms.
+\end{proof}
+
+\section{Degeneracies of the binary Pfaffian}\label{sec:pf}
+
+\begin{proposition}\label{prop:pf}
+Under the standing exclusions and generic cyclicity, either
+$\Rk(W)\le8$ or for general $M$ and general nonsingular
+$\omega\in\Sigma_M$ there is a root satisfying (C1) or (C1$'$),
+with \eqref{eq:b} in the latter case nonzero for general admissible
+$(u,[x])\in V\times\PP(K)$.
+\end{proposition}
+We first give an auxiliary construction needed when varying $M$.
+
+\begin{lemma}[Equal diagonal blocks]\label{lem:block}
+Suppose $W$ preserves a plane, contains a rank-two matrix $B$ whose
+kernel and image are that plane, and the two diagonal blocks of each
+member have the same characteristic polynomial. Then $\Rk(W)\le8$.
+\end{lemma}
+\begin{proof}
+In block upper triangular coordinates write the diagonal maps on
+$W/\langle B\rangle$ as $X,Z$. If either has image of dimension at most
+two, its image is spanned by $I_2$ and at most one other matrix. A common
+right eigenvector in the first block or left eigenvector in the last
+block suffices. Thus we can exclude a common right eigenvector for $X$ and a common
+left eigenvector for $Z$. Each map now identifies $W/\spn{B}$
+with a three-dimensional space containing $I_2$. Its
+traceless part is a plane whose trace-orthogonal line in
+$\mathfrak{sl}_2$ is generated by an invertible matrix. Indeed a nonzero
+singular generator would be conjugate to $E_{12}$ and its orthogonal
+plane would be upper triangular, giving both a common right and a common left eigenvector. A traceless invertible generator is
+conjugate, up to scale, to $\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$.
+Thus both images can be made the symmetric matrices. Their identification
+preserves trace and determinant, so is orthogonal on the traceless plane
+$\left(\begin{smallmatrix}a&b\\ b&-a\end{smallmatrix}\right)$ with form $a^2+b^2$.
+Every such isometry is induced by orthogonal conjugation. In coordinates
+$a\pm ib$ it rescales the two axes inversely, possibly interchanging
+them. For $\xi\ne0$, put $p=(\xi+\xi^{-1})/2$ and
+$q=(\xi-\xi^{-1})/(2i)$. Conjugation $T\mapsto OTO^T$ with
+$O=\left(\begin{smallmatrix}p&-q\\q&p\end{smallmatrix}\right)$
+multiplies $a\pm ib$ by $\xi^{\pm2}$, and $\diag (1,-1)$
+interchanges the axes. Taking a square root therefore makes the two
+blocks identical.
+
+All these conjugations are block diagonal. Thus $B$ retains an
+invertible upper right block $H$ and zeros elsewhere. A linear section
+of $W\to\Sym_2$ (lifting symmetric matrices back to $W$)
+specifies a linear map $Y$. It remains to span
+\[
+\begin{pmatrix}X&Y(X)+tH\\0&X\end{pmatrix},
+ \qquad X=X^T,\quad H\in \GL_2.
+\]
+Write $H=H_1+H_2$ as a sum of two rank-one matrices. Choose three
+distinct directions $v_i\in\kk^2$ avoiding the column and row lines of
+$H_1$. The matrices $v_iv_i^T$ form a basis of $\Sym_2$ by Vandermonde.
+For each $i$, choose $0\ne w_i$ with $w_i^Tv_i=0$. Lifting $v_iv_i^T$ once in each
+diagonal block lets us vary the upper right block over the hyperplane
+\[
+ \{v_i r^T+u v_i^T:u,r\in\kk^2\}
+   =\{Z:w_i^TZw_i=0\}.
+\]
+Indeed the left side lies in the right and has dimension three, since
+the two summands intersect in $\kk v_iv_i^T$. As $w_i^TH_1w_i\ne0$,
+we may write $Y(v_iv_i^T)=v_i r_i^T+u_i v_i^T+\lambda_i H_1$.
+Thus the six rank-one matrices
+\[
+ \binom{v_i}{0}\begin{pmatrix}v_i^T&r_i^T\end{pmatrix},
+ \qquad
+ \binom{u_i}{v_i}\begin{pmatrix}0&v_i^T\end{pmatrix}
+ \qquad (1\le i\le3)
+\]
+together with $H_1,H_2$ in the upper right block suffice.
+\end{proof}
+
+\subsection{The identically zero Pfaffian}
+\begin{lemma}\label{lem:zero}
+If $q_\omega$ vanishes identically for all $\omega\in\Sigma_M$ at a
+cyclic $M$, then $\Rk(W)\le8$.
+\end{lemma}
+\begin{proof}
+For each $A\in W$ the forms $S_{\omega_\phi}(A)$ are decomposable
+two-forms, including zero. By polarization any two wedge to zero.
+Consequently the supporting planes of their nonzero wedges meet
+pairwise. They share a line or lie in one three-space. Indeed take
+two distinct planes, their intersection line and their sum. A plane
+missing the line must lie in the sum, and would miss any plane
+through the line outside the sum. With at most one supporting plane
+both descriptions apply. In terms of multiplication in $R$ this gives
+two alternatives
+\begin{align*}
+ &xAy=yAx\quad(x,y\in E)\quad\text{for some hyperplane }E,\\
+ &kAy=yAk\quad(y\in R)\quad\text{for some }k\ne0 .
+\end{align*}
+The first condition is closed in $A$, since it asks for a common
+nonzero solution $v$ of $v\wedge S_{\omega_\phi}(A)=0$ over a basis
+of $\phi$, with $E=\ker v$.
+
+In the second case subtract $L_{A(1)}$ to get a map $D$ into
+$\Ann(k)$ killing $k$. If $\dim kR\ge3$, this has rank at most
+one and gives the first condition. If $\dim kR=1$, $k$ is a
+multiple of some $e_\lambda$ and $A$ preserves that line. If
+$\dim kR=2$ put $J=\Ann(k)$. Among all maps $D:R\to J$ killing
+$k$, a general one has $D(kR)=\kk w$ with $wR=J$, since $kR/\kk k$
+is a line and generators of $J$ form a nonempty open set. For a
+nonzero row $\ell$ on $J$ killing $w$, the map
+\[
+         J\longrightarrow(R/kR)^*,\qquad h\longmapsto\ell L_h
+\]
+is injective. Otherwise a nonzero ideal would lie in $\kk w$, which
+cannot itself be an ideal. Both spaces have dimension two. Solve
+$\ell L_h=\ell D$ to obtain $\im(D-L_h)\subset\kk w$. Thus the
+first condition holds, and by closedness it holds for all such $D$,
+also after restoring the multiplication map. By irreducibility of
+$W$ and the common eigenline exclusion, the first condition holds
+throughout $W$.
+
+If $E$ contains a unit $x$, then $A=L_{Ax/x}+uv$ for a column $u$
+and row $v$, since the difference vanishes on $E$. Otherwise
+$E=H_\lambda$ for some $\lambda$. Suppressing that subscript on
+$g,e,\rho$, the complete solution in the latter case is
+\begin{equation}\label{eq:exception}
+             A=L_h+c\Delta_\lambda+u\rho+ev ,
+\end{equation}
+where $\Delta_\lambda$ is the local backward shift in powers of
+$z-\lambda$, zero on other factors, omitted at a simple root.
+Indeed $gA(gy)=gyA(g)$, so $A(gy)-yA(g)\in\kk e$. At a multiple
+root, $\Delta_\lambda(g)$ is the local identity and the shift
+satisfies the same relation since $g\Delta_\lambda$ acts on $H_\lambda$
+as local projection. Subtract a multiple of the shift to put $A(g)$
+in $gR$, then a multiplication to make it zero. What remains maps
+$H_\lambda$ into $\kk e$. At a simple root the identity idempotent
+of the other factors gives the multiplication on those factors by
+the hyperplane equation. This also proves the converse.
+In upper Jordan coordinates the shift is $J_{n_\lambda}(0)^T$ on
+the block of length $n_\lambda$. Across the whole matrix $u\rho$
+is supported on its last column and $ev$ on its first row.
+
+If $W$ lies in none of the finitely many linear families
+\eqref{eq:exception}, a general $A$ is a multiplication plus one
+outer product. Choose two such $A$ completing $I,M$. On a local
+block of length $n$, polynomial multiplication modulo $(z-\lambda)^n$
+uses $2n-1$ terms. Evaluate both inputs at $2n-1$ distinct points,
+multiply the values and interpolate with the Lagrange basis reduced
+modulo $(z-\lambda)^n$. Each evaluation row with its reduced basis
+column gives one rank-one map. With at least two blocks the total
+for multiplication is at most six, leaving two terms for the
+corrections. For one block translate its eigenvalue to zero. If
+$A_{41}=\rho(u)v(e)\ne0$ in these coordinates, the characteristic
+polynomial of $M+s^4A$ evaluated at $sy$ and divided by $s^4$ has
+constant term $y^4-A_{41}$ in $s$, by expansion at the Jordan block.
+Its four simple roots lift, giving a nonzero discriminant and hence
+a forbidden pencil. Thus general $A$ preserves the right or the left
+eigenline. One of the two closed linear conditions holds on all of $W$,
+giving Corollary~\ref{cor:line}.
+
+It remains to consider $W$ contained in \eqref{eq:exception} for one
+$\lambda$. We analyze the eigenvalues of $M+tA$ near each multiple
+root separately. In this calculation $m$ as a block length is local
+notation.
+For a multiple $\lambda$, if the shift coefficient is zero throughout
+$W$, both eigenlines at $\lambda$ are common. Otherwise take a general
+$A$ with nonzero coefficient $c$. The $\lambda$ cluster of $M+t A$
+then splits completely. To check this take $t=s^2$ and spectral parameter
+$\lambda+s y$. Eliminate the other blocks, which are invertible at
+$s=0$, by a Schur complement. The cross correction has order $s^4$
+and is supported on the first row and last column \emph{at their intersection},
+because the off-block maps use only that row in one direction and
+that column in the other. Conjugate the local block by
+$\diag (1,s,\ldots,s^{n_\lambda-1})$ (inverse on the left)
+and divide by $s$. At $s=0$ the result is
+\[
+yI-J_{n_\lambda}(0)-c J_{n_\lambda}(0)^T .
+\]
+Its determinants for lengths two through four are
+$y^2-c,\ y(y^2-2c),\ y^4-3cy^2+c^2$, all separable for $c\ne0$.
+
+For any other multiple block $\mu$ the length $m$ is two or three.
+Here $m=2$ for multiple $\lambda$ (type $2,2$)
+and $m=2$ or $3$ for simple $\lambda$. Its diagonal perturbation is a polynomial in the local Jordan block,
+with scalar part $d$. Denote by $p$ the column from the last coordinate
+of the $\lambda$ block into this block, and by $r$ the row from it to
+the first coordinate of the $\lambda$ block, in $A$. At spectral
+parameter $\mu+td+\delta$, the Schur complement on this block is
+\[
+\delta I-J_m(0)-tP(J_m(0))-t^2 \gamma(t,\delta) p r,
+ \quad P(0)=0 .
+\]
+Here $\gamma(0,0)$ is \emph{the last-row, first-column entry} of
+$(\mu I-J_{n_\lambda}(\lambda))^{-1}$. This entry is zero for
+$n_\lambda>1$, a distinction that matters when the lengths are $2,2$.
+For $n_\lambda=1$ we have $\gamma(0,0)=1/(\mu-\lambda)$. For
+$n_\lambda=2$ with a second multiple block there are only these two
+blocks and the inverse of the $2\times2$ complement gives
+$\gamma=t c/((\mu-\lambda)^2+O(t,\delta))$. In either case write
+$t^2\gamma=t^j\gamma_0$ with $j=2$ or $3$ respectively and
+$\gamma_0(0,0)\ne0$. The determinant before the outer-product correction
+is exactly $\delta^m$. The adjugate at the origin is $J_m(0)^{m-1}$.
+Hence after $t=s^m$, $\delta=s^j y$ and division by $s^{jm}$, the
+constant term in $s$ of the determinant is
+\[
+y^m-\gamma_0(0,0)\,r_1 p_m .
+\]
+If $r_1 p_m\ne0$ this cluster also splits completely.
+
+These computations are formal. A simple root of the reduced polynomial
+lifts coefficient by coefficient in $\kk[[s]]$ since the coefficient
+of each new unknown is the nonzero derivative. One can take a common
+ramified parameter for the clusters. Distinct lifted roots prove the
+discriminant polynomial in $t$ nonzero. Simple original blocks already
+lift individually. There is at most one other multiple block, so unless
+we have already finished, $r_1 p_m=0$ for general $A$. These are entries
+of $A$, hence one vanishes identically on $W$. It gives the common right
+or left eigenline at $\mu$, respectively. This proves the rank bound in
+all exceptional families by Corollary~\ref{cor:line}.
+\end{proof}
+
+\subsection{Fixed and moving double roots}
+Write $q_\omega=a s^2+2b_0 st+d t^2$ over the polynomial ring on
+$\Sigma_M$. If $b_0^2-ad$ is nonzero, general $\omega$ gives simple
+roots. Otherwise suppose $q$ is nonzero. When $ad=0$ the double root
+is fixed. In the other cases $g=\gcd(a,d)$ divides $b_0$ since
+$g^2\mid b_0^2$. The remaining extremes are coprime with square
+product, so unique factorization gives $q=g(\ell_1s+\ell_2t)^2$
+up to a scalar. Homogeneity leaves either a fixed root or independent
+linear forms $\ell_1,\ell_2$ with $g$ constant, absorbed into the square.
+
+For precision, moving roots can occur only for lengths $4$ and
+$2,2$. Each block of length $n$ contributes $n$ symmetrizers,
+constant on one anti-diagonal at a time from the main anti-diagonal
+downward. These symmetrize by multiplication and form a basis by
+dimension. Number their coefficients $c_0,\dots,c_3$ in block order.
+If $P_{ij}$ denotes the coefficient of $c_ic_j$ in $\Pf S_\omega(X)$
+for $i\le j$, direct substitution in the three Pfaffian products gives
+\[
+\begin{array}{cl}
+\toprule
+\text{Lengths}&\text{Relations}\\\midrule
+4&P_{33}=0,\quad P_{22}=-P_{13}=\det X_{\{3,4\},\{1,2\}}\\
+3,1&P_{22}=P_{33}=0,\quad P_{11}=-P_{02}\\
+2,2&P_{11}=P_{33}=0,\quad P_{00}=\det X_{\{1,2\},\{3,4\}},
+       \quad P_{22}=\det X_{\{3,4\},\{1,2\}}\\
+2,1,1&P_{11}=P_{22}=P_{33}=0\\\bottomrule
+\end{array}
+\]
+A missing square eliminates that variable from both linear forms.
+For length $4$, $P_{22}=-P_{13}$ then removes $c_2$, and for
+$3,1$, $P_{11}=-P_{02}$ removes $c_1$. Thus after a change of
+$s,t$ the only moving possibilities are $(sc_0+tc_1)^2$ for $4$
+and $(sc_0+tc_2)^2$ for $2,2$.
+
+\subsection{Testing the coefficient at a double root}
+Suppose $\dim K=2$ and use the notation of Section~\ref{sec:absorb}.
+Define a symmetric trilinear form
+\[
+ \mathcal B_u(v,w,Y)=\pair{J_v w}{Y}
+ =\sum_i \frac{(r_i^*v)(r_i^*w)(r_i^*Y)}{d_i},\qquad
+ H=x\odot Ak-k\odot Ax\in\Sym^2 R .
+\]
+Use $\mathcal B_u(v\odot w,Y)=\mathcal B_u(v,w,Y)$.
+The coefficient in \eqref{eq:b} is exactly $\mathcal B_u(H,Y_x)$.
+Indeed the $i$th entry of $(k')^TN_A(p_0)\diag(p_0)$ is
+$((r_i^*Ak)(r_i^*x)-(r_i^*Ax)(r_i^*k))/d_i$ by $A^*|_K=A|_K$,
+and $(S_Dp_0)_i=r_i^*Y_x$. Changing the basis $x,k$ of $K$
+multiplies $H$ by its determinant. Hence by \eqref{eq:Y} and density
+before normalization, identical vanishing over the admissible pairs
+is equivalent, for one fixed basis, to
+\begin{equation}\label{eq:vanish}
+       \mathcal B_u(H,Y)=0\qquad\text{for general }u
+                      \text{ and all }Y\in K^\perp .
+\end{equation}
+\begin{lemma}[Double-root coefficient]\label{lem:coef} Condition \eqref{eq:vanish} is equivalent to the existence
+of $\alpha,\beta\in\kk$ such that
+\begin{equation}\label{eq:kill}
+(A-\alpha I-\beta M)K=0 .
+\end{equation}
+In particular if the coefficient vanishes identically then there is a lift of the root in $W$
+of rank at most two. Under the rank-one exclusion it has rank two,
+kernel $K$ and image $K^\perp$.
+
+\end{lemma}
+\begin{proof} Let $\pi:\Sym ^2 R\to R$ be multiplication and
+define
+\[
+\partial(v\wedge w)=Mv\odot w-v\odot Mw.
+\]
+Modulo the image of $\partial$ one may transfer powers of $z$ from one
+factor to the other, leaving $1\odot h$. Thus the image is $\ker\pi$,
+of dimension six, and $\partial$ is injective. Orthogonal expansion
+and $Mr_i=\mu_i r_i+u$ give the exact identities
+\begin{equation}\label{eq:partial}
+\begin{split}
+ \mathcal B_u(u,v,w)&=\langle v,w\rangle,\\
+ \mathcal B_u(\partial(v\wedge w),Y)
+   &=\langle u,v\rangle\langle w,Y\rangle-
+     \langle u,w\rangle\langle v,Y\rangle.
+ \end{split}
+\end{equation}
+In particular the second expression is alternating in $u,Y$.
+For general nonzero $s$ we have
+\begin{equation}\label{eq:scale}
+\mathcal B_{su}(v,w,Y)
+   =s\,\mathcal B_u(v,w,Y)+(s^{-1}-s)\phi(vwY/u).
+\end{equation}
+Indeed the difference after subtracting $s\mathcal B_u$ kills $\partial$ by
+\eqref{eq:partial}. By symmetry it factors through the triple product, since one can
+move all powers to the third slot. Its value on $(u,v,w)$ determines
+the functional because $u$ is a unit, giving \eqref{eq:scale}.
+
+Write $H=1\odot h+\partial P$ with $h=\pi H$. Equations \eqref{eq:vanish} and \eqref{eq:scale}
+imply $\phi(hY/u)=0$ for all $Y\in K^\perp$ and general units $u$.
+Inverses of such units are dense. Hence $hR\subset K$. We show $h=0$,
+including the possibility that $K$ contains eigenvectors.
+
+Suppose $h\ne0$ and let $d$ be its monic annihilating polynomial of
+least degree. Its degree is $\dim hR=1$ or $2$, and
+$(hR)^\perp=d(M)R$. For $Y=d(M)v$ in $K^\perp$ we evaluate
+$\mathcal B_u(1,h,Y)$ by moving $M$ off $v$ and onto $h$ using \eqref{eq:partial}.
+On the right the surviving expression is linear in $u$, so we can
+specialize \emph{that expression} to $u=Y$ even if $Y$ is a nonunit.
+The contribution of $\partial P$ at $u=Y$ is zero by alternation.
+
+\noindent If $d=z-\lambda$ the expression before specialization is
+  $\langle u,v\rangle\phi(h)-\langle u,h\rangle\phi(v)$.
+  Here $\phi(h)\ne0$, since $h$ generates a minimal ideal.
+  Thus \eqref{eq:vanish} implies $\langle Y,v\rangle=0$ for every $Y\in K^\perp$.
+  But $Y=d(M)v\mapsto\langle Y,v\rangle$ is the quadratic form of a
+  nondegenerate symmetric pairing on the three-space $d(M)R$. The
+  pairing of $d(M)v,d(M)w$ is $\langle d(M)v,w\rangle$, well-defined
+  by self-adjointness and nondegenerate by testing every $w$. A
+  two-plane cannot be totally isotropic in a nondegenerate three-space.
+
+If $d=z^2+d_1 z+d_0$, then $K=hR$ and $K^\perp=d(M)R$. Applying
+  \eqref{eq:partial} twice gives
+  \[
+\begin{split}
+    \mathcal B_u(1,h,d(M)v)={}&
+       \langle u,v\rangle\phi((M+d_1 I)h)+\langle u,Mv\rangle\phi(h)\\
+       &-\langle u,(M+d_1 I)h\rangle\phi(v)-\langle u,h\rangle\phi(Mv).
+  \end{split}
+\]
+  At $u=Y=d(M)v$ the last two terms vanish. With
+  $l(z)=\phi((M+d_1 I)h)+z\phi(h)$, \eqref{eq:vanish} would give
+  $\langle d(M)v,l(M)v\rangle=0$ for every $v$. By polarization this
+  means $d(M)l(M)=0$. The minimal polynomial has degree four, so
+  $l=0$. Then $\phi$ kills $h,Mh$ and hence the entire nonzero ideal
+  $hR$, contradicting nonsingularity.
+
+We have proved $H=\partial P$. By \eqref{eq:partial}, \eqref{eq:vanish} says contraction of $P$ by
+every covector annihilating $K$ gives zero. In a basis extending $x,k$
+this says $P\in\bigwedge^2 K$. Therefore
+$H=\beta(x\odot Mk-k\odot Mx)$ for some $\beta$. In the symmetric
+algebra the equality
+$x\odot(A-\beta M)k=k\odot(A-\beta M)x$ forces the two images to
+be $\alpha k,\alpha x$ with the same $\alpha$, by comparing coefficients
+in that basis. This is \eqref{eq:kill}, and the argument with \eqref{eq:partial} also proves the
+converse. Finally $B=A-\alpha I-\beta M$ satisfies $S_\omega(B)K=0$
+and $BK=0$, hence $\im  B\subset K^\perp$. It cannot be
+zero since the root is nonzero modulo $I,M$. By the exclusions the rank is exactly two.
+\end{proof}
+
+\subsection{Moving roots}
+ We first exclude a zero skew form at a general moving root. Write
+$q_\omega=(s l_1(\omega)+t l_2(\omega))^2$ with $l_1,l_2$ independent.
+If the skew form vanished there, the polynomial identity
+$l_2 S_\omega(A_1)=l_1 S_\omega(A_2)$ would give
+$S_\omega(A_i)=l_i(\omega) S$ for a constant invertible skew matrix $S$.
+At a rank-one symmetrizer $\rho_\lambda^T\rho_\lambda$ the left side
+has rank at most two, so both vanish. This makes $\rho_\lambda$ a
+common left eigenvector, a contradiction. Thus the general root has
+skew rank two.
+
+We use a finiteness observation. For any fixed root representative $A$
+there are only finitely many pairs $(\alpha,\beta)$ for which
+\begin{equation}\label{eq:finite}
+\rk (A-\alpha I-\beta M)\le2 .
+\end{equation}
+Indeed the projective rank-at-most-two locus in $\PP\spn{I,M,A}$
+misses the line $\PP\spn{I,M}$, since every eigenspace of $M$ is
+one-dimensional. A projective plane curve meets every line, so this
+locus is finite.
+
+Suppose now that the coefficient vanishes identically for general data. For general $[s:t]$ fix
+$A=sA_1+tA_2$ and vary $\phi$ on its root hyperplane
+\[
+\mathcal H_A=\{\phi:s l_1(\omega_\phi)+t l_2(\omega_\phi)=0\}.
+\]
+The general point has nonsingular $\omega_\phi$, nonzero binary form
+and skew rank two at $A$. Indeed these are open conditions on the
+incidence of the hyperplanes with $[s:t]$, and hold over general
+$\phi$ by the preceding paragraph. This incidence is a family of
+hyperplanes of constant dimension with a unique root over the open
+set where $(l_1,l_2)\ne(0,0)$.
+
+By Lemma~\ref{lem:coef} and \eqref{eq:finite} one fixed rank-two lift $B=A-\alpha I-\beta M$ has
+\begin{equation}\label{eq:KU}
+K=\ker B,\qquad U=\im B,\qquad
+                  \phi(KU)=0\quad(\phi\in\mathcal H_A),
+\end{equation}
+where $KU$ denotes the span of products in $R$. Indeed the finitely
+many choices impose closed linear conditions on $\phi$, and their
+union contains a dense subset of the hyperplane. Thus $\dim KU\le1$.
+It cannot be zero. Otherwise $S_{\omega_\phi}(B)$ kills $K$ for every
+$\phi$, so $\Pf S_\omega(A)=0$ identically, impossible for a moving root.
+Also $KU$ cannot be a nonzero ideal since some $\phi$ in \eqref{eq:KU} gives
+a nonsingular form.
+
+Let $J=RU$. The plane $U$ contains no unit, since multiplication of
+$K$ by a unit preserves its dimension. Thus $U$ lies in a nonunit
+hyperplane and $J$ is proper. If $\dim J=2$, then $U=J$ and $KU$
+is an ideal, already ruled out. Hence $\dim J=3$. Some $u_*\in U$
+generates $J$. In each local factor take the minimum order of the
+elements of $U$ and avoid cancellation of its first nonzero coefficient
+in a general linear combination. These simultaneous minima give a
+generator. Now $u_*K\subset KU$ has dimension at most one. The
+one-dimensional kernel of multiplication by $u_*$ is consequently
+contained in $K$. It is a line $\kk e_\lambda$.
+
+It follows that for general $[s:t]$, $A e_\lambda$ is proportional to
+$e_\lambda$ for some $\lambda$. There are only finitely many eigenlines
+of $M$. One of these linear conditions therefore holds on the entire
+pencil $sA_1+tA_2$, producing a common column eigenvector of $W$.
+By Corollary~\ref{cor:line} this gives a rank-one contraction.
+This contradiction proves (C1$'$) for moving roots.
+
+\subsection{Fixed roots and variation of the cyclic slice}
+If $A$ commutes with $M$, the skew form vanishes for all $\omega$.
+Otherwise the skew rank at the root is generically two. If the coefficient vanishes identically, apply \eqref{eq:finite} and \eqref{eq:KU} with \emph{all} of $R^*$ in place of the
+   hyperplane. There is a rank-two lift $B$ with
+   \begin{equation}\label{eq:ideals}
+K=\ker B,\qquad U=\im B,\qquad KU=0 .
+\end{equation}
+   Here $K,U$ are both ideals. Indeed $U\subset\Ann (RK)$,
+   whose dimension is $4-\dim RK$, forcing $RK=K$ and
+   $U=\Ann  K$. In particular both planes are invariant
+   under $M$. Conversely such a lift forces \eqref{eq:kill} whenever the root has
+   skew rank two, since its kernel is then exactly $\ker B$.
+
+It remains to prove that persistence of the exceptions as $M$ varies
+gives a direct bound. In doing this we vary the actual matrix in $W$
+with $I$ fixed. The generic assertions below concern a nonempty Zariski
+open set. Here is why we can work throughout with just one generic case.
+Cyclicity is a rank test. A basis of $\Sigma_M$ and a complement of
+$I,M$ can be chosen rationally on a dense open set by Gaussian elimination.
+The vanishing conditions on the binary form and discriminant are polynomial
+after clearing the nonzero pivot denominators. A fixed root is a common
+double root of the coefficient quadratics in the symmetrizer coordinates,
+and it is recovered rationally from any nonzero one by the double-root
+formula. In the noncommuting case evaluate at a general symmetrizer to
+compute its two-dimensional kernel. The linear equations \eqref{eq:kill} then have
+at most one solution, since $M$ cannot act as a scalar on a two-plane.
+Their consistency for general symmetrizer coordinates is tested by
+vanishing of finitely many polynomial coefficients. When consistent,
+\eqref{eq:finite} makes the rational solution constant in those coordinates for
+fixed $M$. Equivalently we can evaluate at any one general constant
+tuple of coordinates on the open set where the pivots are nonzero.
+Thus a persistent lift $B=B(M)$ may be taken rationally in $M$.
+
+\smallskip\noindent\emph{A commuting root for general $M$.}
+Put $E=W/\langle I\rangle$, of dimension three. The commutator defines
+a linear map $\bigwedge^2 E\to\End (V)$. Its kernel meets
+$m\wedge E$ nontrivially for general $m$ by the commuting-root assumption.
+A one-dimensional kernel would be generated by a single decomposable
+bivector (every bivector in dimension three is decomposable) and would
+work only for $m$ in its supporting plane. So the kernel has dimension
+at least two. Two independent bivectors in it have supporting planes
+meeting in a line $\kk h$ and span $h\wedge E$. A nonscalar lift
+$H$ of $h$ commutes with all of $W$.
+
+A one-dimensional eigenspace gives a common eigenline, a
+three-dimensional one gives a rank-one slice, and two eigenspaces
+of dimension two give a diagonalizable pencil with $I$. Thus
+$B=H-\lambda I$ is nilpotent of type $(3,1)$ or $(2,2)$. In the
+first case $\im B^2$ is a common invariant line. In the second,
+put $B=\smat{0&I_2\\0&0}$. Its commutant has equal diagonal blocks
+and zero lower left block, so Lemma~\ref{lem:block} applies.
+
+\smallskip\noindent\emph{A rank-two lift for general $M$.}
+Let $\mathcal B$ be the set of projective classes $[B(M)]$ from \eqref{eq:ideals}
+on the dense open set just described, and $H$ the vector space spanned
+by their representatives. Its projective closure as a family of points,
+$\overline{\mathcal B}$, is irreducible since the assignment is rational
+on an open subset of a vector space. For each such $M$ we have
+\begin{equation}\label{eq:preserve}
+M(\ker B(M))\subset\ker B(M),\qquad
+       M(\im  B(M))\subset\im  B(M).
+\end{equation}
+We split according to $\dim H$.
+
+\emph{Four.} Four independent rank-two representatives give eight terms.
+Indeed each is a sum of two rank-one matrices.
+
+\emph{Three.} By Lemma~\ref{lem:pencil} every pair of lifts spans a
+singular pencil. Indeed a regular combination $G=sB_1+tB_2$ would
+make $G^{-1}B_1$ a scalar multiple of a projection, so the original
+pair $G,B_1$ in $W$ satisfies the lemma.
+The family spans $\PP(H)$ and is infinite by irreducibility.
+The determinant vanishes on infinitely many distinct secant lines
+and hence on this whole plane, since a nonzero polynomial has only
+finitely many linear factors. Thus $W=\kk I\oplus H$.
+
+If the generic matrix rank in $H$ is at most two, then for
+$M=dI+D$, $D\in H$, the eigenspace at $d$ has dimension at least two,
+contradicting cyclicity. If the generic rank is three, the closure of
+the family of lifts is a nonlinear irreducible plane curve (it cannot
+fill the plane). The adjugate of a general member of $H$ has rank one.
+Its cubic entries vanish on that curve, so have a common factor of
+degree at least two. Indeed an irreducible factor of one nonzero entry
+must vanish on the entire curve, and a coprime entry would meet it
+in finitely many points by the argument of \eqref{eq:finite}.
+Dividing leaves constant or linear homogeneous entries and rank at most
+one. Lemma~\ref{lem:one} gives a common column or row line. By the
+adjugate identities this gives a common right or left null vector
+of $H$, first generically and then everywhere. Use Corollary~\ref{cor:line}.
+
+\emph{Two.} Write $H=\langle B_1,B_2\rangle$. All its nonzero elements
+have rank two, since the minors vanish on infinitely many points of
+the projective line and rank one is excluded. Thus $I\notin H$.
+Put $W=\langle I,N\rangle+H$, and put
+\[
+K_*=\ker B_1\cap\ker B_2,\qquad
+        U_*=\im  B_1+\im  B_2 .
+\]
+For general $M=dI+cN+D$ with $c\ne0$, $D\in H$, equation \eqref{eq:preserve} gives
+$N K_*\subset\ker B(M)$ and $N(\im B(M))\subset U_*$.
+The $B(M)$ with $c\ne0$ still span $H$ by density. Therefore
+$N K_*\subset K_*$ and $N U_*\subset U_*$. If $K_*\ne0$ an eigenvector
+of $N|_{K_*}$ is common to $W$. If $U_*\ne V$, the dual argument on
+its annihilator gives a common left eigenvector. If neither occurs,
+the map
+$x\mapsto (B_1x,B_2x)$ is an isomorphism onto the external direct sum
+of the images and addition of these two images is an isomorphism to
+$V$. Thus $B_1+B_2$ is invertible, a contradiction.
+
+\emph{One.} Up to scale the lift is a fixed $B$. By density \eqref{eq:preserve} now
+holds for every member of $W$ with the same $K=\ker B,\ U=\im B$.
+If the planes meet in a line, that line gives a common eigenvector.
+If complementary, every matrix is block diagonal in their sum and the
+eight block matrix units suffice. Finally if $K=U$, the two diagonal
+blocks of $M$ have identical characteristic polynomial. Indeed $K=K^\perp$
+under a nonsingular symmetrizer of $M$ by \eqref{eq:ideals}, so the pairing identifies
+$V/K$ with $K^*$ and the quotient action with the dual of the restriction.
+This equality of characteristic polynomials holds for every member of
+$W$ by polynomial continuation. Lemma~\ref{lem:block} gives eight terms.
+
+These cases, Lemma~\ref{lem:zero} and the simple-root alternative
+prove Proposition~\ref{prop:pf}. In particular the coefficient test
+is open in the general symmetrizer parameters, by the independent
+columns of the two-unknown system \eqref{eq:kill}.
+
+
+\section{The quotient cubic for a cyclic vector}\label{sec:cubic}
+
+\begin{proposition}\label{prop:cubic}
+Fix $M,\omega,A$ as in Section~\ref{sec:absorb}, with $\dim K=2$.
+Fix a cyclic vector $x\in K$. Condition (C3) fails identically for
+admissible $u$ if and only if
+\begin{equation}\label{eq:rankone}
+       \rk(A-a_0I-b_1M)=1\quad\text{for some }a_0,b_1\in\kk .
+\end{equation}
+Thus under the standing exclusions (C2) and (C3) hold together for
+general $u$.
+\end{proposition}
+
+We work with the cubic coefficient functional $\phi$ throughout this
+section and leave $x$ unnormalized. Our argument exploits the dependence
+of $J_y$ on a rank-one perturbation, including a free scalar that
+separates the highest-degree part of the cubic.
+
+\subsection{A polynomial formula}
+In $R=\kk[z]/(m)$ define the symmetric bilinear quotient $Q$ by
+ordinary polynomial division
+\[
+        \widehat v\,\widehat w=\widehat{vw}+mQ(v,w),\qquad
+        \deg Q(v,w)\le2 .
+\]
+For arbitrary $u,f\in R$ put
+\begin{equation}\label{eq:J}
+          \J_y w=fyw+yQ(u,w)+wQ(u,y)-uQ(y,w).
+\end{equation}
+Then $\J_yw=\J_wy$ and $\J_y u=(uf+Q(u,u))y$. Reducing $zb$ before
+division gives
+\[
+          zQ(a,b)-Q(a,zb)=\phi(b)a-\phi(ab).
+\]
+Applying this twice gives
+\begin{equation}\label{eq:comm}
+          [M,\J_y]=uy^*-yu^*,\qquad
+          \J_y M-\J_{My}=yu^*-\phi(uy)I .
+\end{equation}
+Indeed the second identity follows from the first by interchanging
+the two arguments of $\J$. Taking adjoints in the first shows that
+$\J_y-\J_y^*$ commutes with $M$, hence is a multiplication operator
+and self-adjoint. Being also skew-adjoint it is zero.
+Thus if $uf+Q(u,u)=1$, then
+$[F,\J_y]=[M,\J_y]-u(\J_yu)^*+(\J_yu)u^*=0$. Uniqueness in
+\eqref{eq:krylov} yields $\J_y=J_y$.
+
+Set $\TT=\J_x A-\J_{Ax}$. We have $\TT x=0$ for all parameters.
+Use the irreducible locus
+\begin{equation}\label{eq:inc}
+    \mathcal X=\{(u,f):u\in R^\times,\ f=(c-Q(u,u))/u,\ c\in\kk\}.
+\end{equation}
+On it $u^*\TT=c\,x^*(A-A^*)=0$. If $c\ne0$ scale both parameters
+by $1/\sqrt c$ to obtain the actual perturbation formula.
+Since \eqref{eq:J} is linear in $(u,f)$, identical vanishing of the
+quotient discriminant on admissible data is equivalent to its vanishing
+on $\mathcal X$, by Lemma~\ref{lem:C2} and density. We will use
+both $c=0$ and the leading coefficient in $c$.
+
+\subsection{Rigidity of a repeated eigenvalue}
+\begin{lemma}\label{lem:row}
+Let $\pi:R\to R/\kk 1$ be the quotient. If a polynomial row $b(w)$
+annihilates $w^{-1}$ for every unit, it has the form
+$a(w)\pi L_w$ with $a$ polynomial. For a homogeneous row of degree
+one, $a$ is constant.
+\end{lemma}
+\begin{proof}
+The map $\pi L_w$ has rank three and kernel $\kk w^{-1}$ on units.
+It still has rank three when $\gcd(\widehat w,m)$ has degree one,
+since then $wR$ is a hyperplane missing $1$. The rank can drop only
+on the finite union of codimension-two ideals generated by quadratic
+divisors of $m$. The rational solution for $a$ is unique and is
+computed by any nonzero maximal minor. No irreducible polynomial
+divides them all, so no reduced denominator is possible. Homogeneity
+gives the degree assertion.
+\end{proof}
+
+\begin{lemma}[Removal of poles]\label{lem:rigid}
+If the quotient cubic of $\TT$ has a repeated root identically on
+$\mathcal X$, that root is the restriction of a linear form in $(u,f)$.
+\end{lemma}
+\begin{proof}
+Write $t=\tr\TT$. Center the three quotient eigenvalues at $t/3$.
+Their sum is zero. The centered cubic is $s^3-3Ps-2B_3$, where
+\[
+ 6P=\tr(\TT-tI/3)^2-(-t/3)^2,\qquad
+ 6B_3=\tr(\TT-tI/3)^3-(-t/3)^3 .
+\]
+The subtractions remove the line $\kk x$. At a triple root the answer
+is $t/3$. Otherwise the centered roots are $-L,-L,2L$ with $P=L^2$,
+$B_3=L^3$, so $L=B_3/P$ is rational.
+
+Let $N(u)=\det L_u$. Substituting \eqref{eq:inc}, $L^2$ lies in
+$\kk[u,c,1/N(u)]$. Unique factorization puts $L$ there too, with
+degree at most one in $c$. Write $L=c\,a(u)+b(u)$. The leading
+coefficient gives $a(u)^2=P(0,u^{-1})$, where the slots are $(u,f)$.
+Replacing $u$ by $w^{-1}$ shows by the same denominator argument
+that $a(u)=\ell(u^{-1})$ for a linear form $\ell$, possibly zero.
+Thus $L-\ell(f)=d(u)$ is independent of $c$.
+
+For each irreducible factor of $N(u)$ choose a maximal minor of
+$\pi L_u$ not divisible by that factor, as in Lemma~\ref{lem:row}.
+Solve $\pi L_u f=-\pi Q(u,u)$ using this minor, setting the unused
+coordinate to zero. This gives a rational section $f_{\rm sec}(u)$
+regular at the generic point of the factor. For unit $u$ in its
+domain the equation says $uf_{\rm sec}+Q(u,u)\in\kk 1$, so the
+section belongs to $\mathcal X$. Hence the rational identity
+\[
+             (d(u)+\ell(f_{\rm sec}(u)))^2=P(u,f_{\rm sec}(u))
+\]
+holds there and therefore in the function field. A pole of $d$
+would give a pole on the right. Thus $d$ is polynomial. Simultaneous
+scaling of $(u,f)$ gives degree one by $L=B_3/P$. This proves the
+claim for $t/3-L$.
+\end{proof}
+
+\subsection{The leading operator}
+Assume a persistent collision for a fixed unit $x\in K$. Define
+\[
+b= (Ax)/x\in R,\qquad G=A-L_b,\qquad Gx=G^*x=0.
+\]
+Then
+\begin{equation}\label{eq:leading}
+\mathcal T=c\,L_{x/u}G+T_0(u),
+\end{equation}
+where $T_0$ is its value at $c=0$. Indeed the $c$ coefficient in
+$\J_y$ is $L_{y/u}$. As $u$ varies, $s=x/u$ runs through the units.
+The repeated root is affine in $c$ by Lemma~\ref{lem:rigid}, with slope
+a linear form evaluated at $1/u=s/x$. Divide the operator and root
+by $c$ and specialize $1/c$ to zero in the characteristic equation
+and its derivative. Thus the quotient cubic of $L_sG$ also has a
+repeated root linear in $s$. We will first prove $\rk G=1$. Rank zero contradicts $A-A^*\ne0$.
+
+\smallskip\noindent\emph{Two identities.}
+
+
+For any $a,d$ with $a,d\perp x$ write $P_a=\widehat{xa}$ and $P_d=\widehat{xd}$, both of degree at most two. If $ad=0$ and both are nonzero, then $P_aP_d=k m$ for a nonzero constant $k$, since $x$ is a unit and the product has degree at most four. In this case
+  \begin{equation}\label{eq:outer}
+d^*\mathcal J_x a=k\,\phi(u/x).
+\end{equation}
+  To see this, $\phi(w Q(u,a))=\phi(u Q(w,a))$ by comparing both products with the polynomial part at infinity of $\widehat w\,\widehat u\,\widehat a/m$. Indeed the two products before reduction differ by a polynomial of degree at most two, because each discarded proper fraction times a cubic has polynomial part of degree at most two. Apply \eqref{eq:J} to obtain $\phi(u[Q(xd,a)-d Q(x,a)])$, since the other terms contain $ad$. Ordinary polynomial division of $P_d\widehat a$ by $m$ is exact since $ad=0$. Multiplying the quotient by $\widehat x$ and using $\widehat x\,\widehat a=P_a+mQ(x,a)$ gives $x(Q(xd,a)-dQ(x,a))=k$ in $R$.
+
+For $b=b_0+b_1z+\beta z^2+\gamma z^3$, let $\sigma_i=\phi(u z^i x)$, $\sigma=\sigma_0$, $C=\beta M+\gamma M^2$, and $\kappa=b_1\sigma+\beta\sigma_1+\gamma\sigma_2$. On $u^\perp$ the contribution of $L_b$ to $\mathcal T$ is
+  \begin{equation}\label{eq:Db}
+D_b-\kappa I,\qquad
+    D_b=-\sigma C-\gamma\sigma_1 M+xu^* C+\gamma Mx\,u^*M .
+\end{equation}
+  The displayed $D_b$ maps all of $V$ into $u^\perp$. Indeed the commutator in \eqref{eq:comm} and $\mathcal J_y w=\mathcal J_wy$ give
+  $\mathcal J_y M-\mathcal J_{My}=yu^*-\phi(uy)I$.
+  Telescope this identity for $M^2,M^3$ and drop the terms ending in $u^*$ on $u^\perp$. In particular subtracting $b_0 I+b_1 M$ only shifts all three eigenvalues by the same amount.
+
+\subsection{Excluding ranks three and two for the difference}
+\emph{Rank three.} Here $\adj G$ is a nonzero multiple of $xx^*$. The product of the three quotient eigenvalues of $L_sG$ is $\tr \adj (L_sG)$, a nonzero multiple of
+\[
+N(s)\phi(x^2/s).
+\]
+This cubic is square-free. On the units inversion takes the second factor to a nonzero linear form, so there is no repeated factor there. No hyperplane $s(\theta)=0$ divides the cubic either. At a generic point of that hyperplane $\adj  L_s$ has rank one, with image the line generated by $e_\theta=m/(z-\theta)$ in $R$. It is self-adjoint, hence proportional to $e_\theta e_\theta^*$, and $e_\theta^* x=x(\theta)\ne0$. Thus $x^*\adj (L_s)x$ is nonzero there. A repeated linear eigenvalue would give either a square factor or a zero cubic, both impossible.
+
+\emph{Rank two.} Factor $G=U_0 V_0^*$ with $U_0,V_0$ of column rank two and $V_0^*=V_0^T\omega$. The quotient eigenvalues of $L_sG$ are zero and the two roots of $V_0^* L_s U_0$, by the block determinant identity $\det(I+AB)=\det(I+BA)$. These latter two roots are generically nonzero. Indeed write $\ker G=\langle x,y\rangle$, $\ker G^*=\langle x,w\rangle$. Singularity of $V_0^*L_s U_0$ for a unit $s$ means that $(\im G)^\perp=\ker G^*$ pairs degenerately with $s^{-1}\ker G$, since this is exactly when $L_s\im G$ meets $\ker G$. The determinant of that pairing, with $h=1/s$, is
+\[
+\phi(hx^2)\phi(hwy)-\phi(hxy)\phi(hwx).
+\]
+If $wy=0$, the first product vanishes but $xy$ and $wx$ are
+nonzero since $x$ is a unit. Otherwise the polynomial is nonzero because the first linear factor is nonproportional to each of the two factors of the second product, using invertibility of $x$.
+
+So the $2\times2$ matrices must all have a repeated root. Their traceless parts form a linear space of nilpotents. If it contains a nonzero member, conjugate this to $E_{12}$. Taking determinants of its sums with multiples of any other member forces entry $(2,1)$ of the latter to vanish, and then both diagonal entries vanish. A common basis therefore gives
+\begin{equation}\label{eq:triangular}
+G=a b'{}^*+h d^*,\quad
+ V_0^*L_s U_0 =
+ \begin{pmatrix}\phi(sg)&\phi(sb'h)\\0&\phi(sg)\end{pmatrix},
+ \qquad ad=0,\qquad g=ab'=hd\ne0,
+\end{equation}
+where $U_0=[a|h]$ and $V_0=[b'|d]$. All four vectors are perpendicular to $x$. The upper right entry cannot vanish identically. Otherwise the matrices are scalar in every basis, so \emph{every} nonzero vector $a'$ in the two-plane $\im G$ would admit a nonzero $d'\perp x$ with $a'd'=0$. By the degree argument for \eqref{eq:outer} $\widehat{xa'}$ would always be proportional to one of finitely many monic quadratic divisors of $m$, which cannot cover a plane.
+
+Take generic $u$, put $s=x/u$, $i=sa$, $\tau=\phi(sg)$. On $u^\perp$ the leading operator in \eqref{eq:leading} has a single size-two block at $\tau\ne0$, with right eigenvector $i$ and left eigenvector $d^*$ restricted to $u^\perp$. These assertions follow by \eqref{eq:triangular}, since the image of $L_sU_0$ is contained in $u^\perp$ and the upper right entry is generically nonzero. In particular $d^*i=0$. Divide \eqref{eq:leading} by $c$ and set $\epsilon=1/c$. The persistent root is $\tau+\epsilon\rho$ for some $\rho$. Differentiating the determinant at $\epsilon=0$ gives
+\[
+d^*T_0(u)i=0
+\]
+because the adjugate at the root is a nonzero multiple of $i d^*$ on the three-space,
+and $d^*(\rho I-T_0)i=-d^*T_0 i$. This differentiation is just extraction of a linear coefficient.
+
+By \eqref{eq:triangular}, $Gi=\tau a$. In \eqref{eq:Db} the first two terms pair to zero against $d,i$ since $ad=0$. The third vanishes since $d^*x=0$. Thus \eqref{eq:outer} gives
+\[
+0=\gamma\,\phi(zxa)\phi(zxd)+k\,\phi(xg/u)\phi(u/x).
+\]
+The hyperplane $\phi(u/x)=0$ contains the unit $x$. Substitution there forces the constant term to vanish. But the product is nonzero as a rational function since $xg\ne0$, a contradiction. This proves that only rank one remains.
+
+\subsection{The rank-one difference}
+Write $G=a d^*$, where $a,d$ are nonzero and perpendicular to $x$. Put
+\[
+g=xad,\quad i=xa/u,\quad \tau=d^*i=\phi(g/u),\quad
+ \alpha=\phi(zxa),\quad \delta=\phi(zxd),\quad n=\dim(gR).
+\]
+Adding $\kappa I$ on $u^\perp$, \eqref{eq:leading} becomes
+\begin{equation}\label{eq:update}
+D_b+(j+c i)d^*,\qquad j=\mathcal J_x a\big|_{c=0}.
+\end{equation}
+The repeated root is affine in $c$ by Lemma~\ref{lem:rigid}.
+Its slope is a repeated eigenvalue of $i d^*$ on the three-space
+$u^\perp$, hence zero. Put $X=sI-D_b|_{u^\perp}$. The rank-one
+determinant identity gives
+\[
+ \det(X-(j+ci)d^*)=\det X-d^*\adj(X)j-c\,d^*\adj(X)i .
+\]
+Thus the square of the common linear factor divides the negative
+of the coefficient of $c$, namely
+\begin{equation}\label{eq:cofactor}
+d^*\adj (sI-D_b|_{u^\perp})i .
+\end{equation}
+
+\smallskip\noindent\emph{The case $n=0$.}
+Here $\tau=0$ and $P_aP_d=k m$, so $\alpha\delta=k\ne0$.
+The polynomial \eqref{eq:cofactor} vanishes: its degree is at most
+one but it has a square divisor. Expand the corresponding resolvent:
+\[
+ 0=d^*(sI-D_b)^{-1}i
+   =s^{-2}d^*D_b i+s^{-3}d^*D_b^2 i+O(s^{-4}).
+\]
+By \eqref{eq:Db} the first coefficient is $\gamma\alpha\delta$,
+so $\gamma=0$. Squaring $D_b=\beta(xu^*M-\sigma M)$ gives the
+second coefficient $-\beta^2\sigma\alpha\delta$, so $\beta=0$.
+
+\smallskip\noindent\emph{Compression for $n>0$.}
+For general $u$ we have $\tau\ne0$. Put
+$H=\ker d^*\cap u^\perp$ and $\Pi=I-id^*/\tau$ on $u^\perp$.
+In the splitting $\kk i\oplus H$ the first cofactor gives
+\[
+ d^*\adj(sI-D_b|_{u^\perp})i
+   =\tau\det(sI_H-\Pi D_b|_H).
+\]
+Thus the compression has the repeated root $\lambda$ of
+\eqref{eq:update} twice. Since $\im D_b\subseteq u^\perp$,
+\begin{equation}\label{eq:trace}
+ 2\lambda=\tr(\Pi D_b|_H)=\tr D_b-d^*D_b i/\tau .
+\end{equation}
+By Lemma~\ref{lem:rigid}, $\lambda$ is linear in $(u,f)$. Its $f$
+part vanishes on every $1/u$ because the slope in $c$ is zero.
+Hence $d^*D_b i=\tau\,\ell(u)$ with $\ell$ linear in $u$.
+
+By \eqref{eq:Db}, writing $C(z)=\beta z+\gamma z^2$, this gives
+\begin{equation}\label{eq:ell}
+\phi\!\left(\frac{g}{u}\big(\ell(u)+C(z)\sigma+\gamma z\sigma_1\big)\right)
+   =\gamma\alpha\delta .
+\end{equation}
+A bilinear form in $(w,u)$ constant on $(1/u,u)$ is of the form $\phi(hwu)$ for some fixed $h\in R$. In fact subtract a form of the latter kind with the given constant $\phi(h)$, then apply Lemma~\ref{lem:row} to its coefficient row in $w$. The constant row multiplying $\pi L_u$
+is a functional on $R/\kk 1$, represented by the perfect pairing.
+Consequently
+\[
+g(\ell(u)+C(z)\sigma+\gamma z\sigma_1)=h u
+\]
+for all $u$. Taking $u=1$ shows $h=gr$. Work modulo $\Ann(g)$, that is, modulo the polynomial $m/\gcd(m,\widehat g)$ of degree $n$. We have
+\begin{equation}\label{eq:red}
+r u=\ell(u)+(\beta z+\gamma z^2)\sigma+\gamma z\sigma_1.
+\end{equation}
+
+
+For $n=2$, the forms $\sigma,\sigma_1$ are independent on $\Ann(g)$:
+its orthogonal $gR$ contains no nonzero linear polynomial times the
+unit $x$, since its generator has degree two. In \eqref{eq:red}
+choose $u\in\Ann(g)$ successively as follows:
+\begin{align*}
+ (\sigma,\sigma_1)=(0,1)&:\quad 0\equiv\ell(u)+\gamma z
+                                      &&\Longrightarrow\ \gamma=0,\\
+ (\sigma,\sigma_1)=(1,0)&:\quad 0\equiv\ell(u)+\beta z
+                                      &&\Longrightarrow\ \beta=0.
+\end{align*}
+Both congruences are modulo a quadratic.
+
+For $n=3$ the annihilator is a line generated by $e_\theta$ for some root $\theta$, and $\sigma(e_\theta)\ne0$. The coefficients of $z^2$ and $z$ in \eqref{eq:red} at that vector force $\gamma=\beta=0$.
+
+For $n=4$ the right side of \eqref{eq:red} has degree at most two, so $\phi(ru)=0$ for every $u$, giving $r=0$. Now take $\sigma\ne0$ and compare coefficients.
+
+\smallskip\noindent\emph{The remaining case $n=1$.}
+Translate $M$ by its supporting eigenvalue, so $m=z^4-tz^3+h z^2+j_0 z$ and $g$ is a nonzero multiple of $e=m/z$. Translation leaves $J_y$ unchanged, by its commuting characterization, and preserves affine polynomials in $M$. Here $e^*y=y(0)$, $L_e=ee^*$ and $\tau$ is a nonzero constant divided by $u(0)$.
+
+On the hyperplane $\sigma=0$ the vector $x$ belongs to the compressed plane in \eqref{eq:trace} and is an eigenvector of $D_b$ with eigenvalue $\beta\sigma_1+\gamma\sigma_2$. All these compression statements extend to units on this hyperplane. Indeed \eqref{eq:cofactor} and its square factor are polynomial identities with coefficients regular there, and $u^\perp$ has a regular basis on any chart where one coordinate of $u^*$ is nonzero. Formula \eqref{eq:Db} gives
+\[
+\tr D_b=-\gamma t\sigma_1+\beta\sigma_1+2\gamma\sigma_2,\qquad
+ d^*D_b i=\gamma\alpha\delta \quad(\sigma=0).
+\]
+Substitution in \eqref{eq:trace} yields
+\[
+(\beta+\gamma t)\sigma_1+\gamma\alpha\delta/\tau=0\qquad(\sigma=0).
+\]
+The forms $\sigma,\sigma_1,u(0)$ are independent since $x,zx,e$ are independent (divide by $x$). Units are dense on $\sigma=0$, since $1/x$ is one. Hence $\beta=-\gamma t$ and $\gamma\alpha\delta=0$.
+
+Suppose $\gamma\ne0$. Subtract an affine polynomial in $M$ so that $L_b=\gamma L_e$. Now $C=\gamma(M^2-tM)$ and $\kappa=\gamma(h\sigma-t\sigma_1+\sigma_2)$. For \emph{arbitrary} $u$, \eqref{eq:Db} gives $\tr D_b=2\kappa$ by $\tr M=t$, $\tr M^2=t^2-2h$. Also $d^*D_b i=0$ since $zg=0$ and $\alpha\delta=0$. Equation \eqref{eq:trace} forces the repeated eigenvalue of the unshifted operator for $\gamma L_e+a d^*$ to be zero.
+
+We now contradict even a single zero on the three-space. Since $P_aP_d$ reduces to $xg$ and $\alpha\delta=0$, it equals $k e$ as an ordinary polynomial for some $k\ne0$. Indeed the coefficient of degree four is $\alpha\delta$, so the
+congruence modulo $m$ is an equality. The degrees are one and two. We may take $\deg P_a=1$. Indeed transposing by $*$ interchanges $a,d$ and preserves the quotient characteristic polynomial, since for actual admissible $u$, $J_x$ is invertible by
+Lemma~\ref{lem:C2} and \eqref{eq:krylov}, $J_x$ commutes with $J_{Ax}$ and $J_x T_x^* J_x^{-1}=J_x A^*-J_{Ax}$. Since $\widehat{xa}$ has degree one, $\widehat{xMa}=zP_a$.
+Thus \eqref{eq:outer} applies to $Ma,d$ with $P_{Ma}P_d=k m$.
+
+For the actual perturbation, $J_e=-u(0)F^{-1}$ by \eqref{eq:krylov}, since $r_i^*e=r_i(0)=-u(0)/\mu_i$. Also $u^*J_x a=x^*a=0$, so
+\[
+d^*J_e^{-1}J_x a
+  =-\frac{d^*M J_x a}{u(0)}
+  =-\frac{k\,\phi(u/x)}{u(0)} .
+\]
+For the last equality use $[M,J_x]=ux^*-xu^*$ and \eqref{eq:outer}. On $V$ the operator in \eqref{eq:Tx} now factors as
+\[
+J_e\big(\gamma(x e^*-x(0)I)+J_e^{-1}J_x a\,d^*\big).
+\]
+The parenthesis kills $x$. On $\ker e^*$, a complement to $x$, the first summand is the invertible scalar $-\gamma x(0)$ and the second has image in $\ker e^*$ because $e^* J_e^{-1}=u^*$. Its rank-one update is invertible generically, since $-k\phi(u/x)/u(0)$ is nonconstant, as $x^{-1}$ is a unit and cannot be proportional to $e$. Thus $T_x$ has rank three and is invertible on $u^\perp$ for generic $u$, a contradiction. This finishes the last case.
+
+We have proved necessity of \eqref{eq:rankone}. Conversely if $A=a_0 I+b_1M+a d^*$, the rank-two skew part forces $a,d$ independent and $K=\langle a,d\rangle^\perp$. Equation \eqref{eq:Db} gives a scalar plus a rank-at-most-one operator on $u^\perp$ for every $x\in K$. Such an operator always has a repeated eigenvalue. This direction holds for every plane.
+This finishes the proof of Proposition~\ref{prop:cubic}.
+
+
+\section{Kernel planes without cyclic vectors}\label{sec:noncyclic}
+
+\begin{proposition}\label{prop:obs}
+Assume the standing exclusions and generic cyclicity. If for general
+$M$ and general $\omega\in\Sigma_M$ some projective member of the
+binary pencil has skew rank two with kernel containing no cyclic
+vector, then $\Rk(W)\le8$.
+\end{proposition}
+
+We prove the proposition in this and the next two sections. Here we
+again allow $\phi$ to vary, keeping the cyclic coordinates fixed.
+
+\subsection{Restriction to a nonunit hyperplane}
+For a root $\theta$ of $m$ put
+\[
+g=z-\theta,\quad e_\theta=m/g\bmod m,\quad
+ \rho_\theta(x)=x(\theta),\qquad H=gR=\ker\rho_\theta .
+\]
+The annihilator of $H$ in the dual is $\kk\rho_\theta$.
+Under an invertible pairing its orthogonal in $R$ is $\kk e_\theta$,
+since $\omega_\phi(e_\theta,-)=\phi(e_\theta)\rho_\theta$.
+For a rank-two alternating form $S$, its kernel lies in $H$ exactly
+when $S|_{H\times H}=0$. Indeed the quotient by the kernel is a
+symplectic plane and the image of $H$ must have dimension one.
+In this event $\im S\subset R^*$ contains $\rho_\theta$.
+
+Define the linear maps
+\[
+P_i(\phi)(x,y)=\phi(x A_i y-y A_i x),\qquad x,y\in H.
+\]
+In any basis of $\bigwedge^2 H^*$ the test on the input is
+\begin{equation}\label{eq:restrict}
+P_1(\phi)\wedge P_2(\phi)\equiv0
+       \quad\text{in }\bigwedge^2\!\left(\bigwedge^2 H^*\right).
+\end{equation}
+These are the three two-row minors, each equated coefficient by
+coefficient in $\phi$. A plane without a unit is contained in at least
+one $H$, since the nonunits are the union of these finitely many
+hyperplanes. Thus, if the obstruction occurs generically, some \emph{fixed}
+$\theta$ satisfies \eqref{eq:restrict}, by irreducibility. Restriction zero implies
+Pfaffian zero. To test the skew-rank-two requirement as well, take
+a nonzero vector in the kernel of the two-column matrix over
+$\kk(\phi)$ and test that its full skew form is nonzero.
+If both columns vanish identically, test the two basis vectors separately.
+
+By Lemma~\ref{lem:one} the linear family $[P_1(\phi),P_2(\phi)]$
+has either a fixed kernel line or a fixed image line. In the first
+case some fixed nontrivial combination $A$ satisfies $P_A=0$, exactly
+the family \eqref{eq:exception} with $\lambda=\theta$ by the hyperplane
+calculation in Lemma~\ref{lem:zero}. In the second case, if there is
+no fixed combination, $P_i=\ell_i S_H$ for independent linear forms
+$\ell_i$ on $R^*$ and a nonzero alternating form $S_H$ on $H$.
+The moving member is $\ell_2A_1-\ell_1A_2$.
+
+To constrain the moving case, put
+$R'=\kk[z]/(m/g)$, identify $R'$ with $H$ by multiplication
+by $g$, and set
+\[
+C_i(y)=A_i(gy)\bmod\kk e_\theta\ \in R'.
+\]
+The same construction applies to every $X\in W$. If $k\in R'$ spans
+the radical of $S_H$ in this identification, then
+\[
+k C_i(y)=y C_i(k),\qquad
+ D_i=C_i-L_{C_i(1)},\qquad D_i(k)=0,\quad D_i(R')\subset\Ann (k).
+\]
+Indeed the restriction equation with one argument $gk$ holds for
+every $\phi$. Cancelling the injection $R'\to R$ given by $g$ gives
+the first identity, and putting $y=1$ gives the others.
+The two alternating products $x C_i(y)-y C_i(x)$ on $R'$ are
+the same scalar alternating form times two independent vectors, by
+the independence of the $\ell_i$ and duality. Both vectors belong to
+$\Ann (k)$ by the equations for $D_i$. Therefore
+$\dim kR'=1$ and $k$ is proportional to $(m/g)/(z-\nu)$ for a root
+$\nu$ of $m/g$. In particular for each $C=C_X$ we have
+\[
+C k=d k,\qquad \rho_\nu C=d\rho_\nu\quad\text{on }R',
+        \qquad d=C(1)(\nu).
+\]
+Returning to $R$ gives
+\begin{equation}\label{eq:moving}
+\begin{array}{ll}
+ \nu=\theta:& W e_\theta\subseteq\ker(M-\theta I)^2,\\
+ \nu\ne\theta:& W e_\nu\subseteq\langle e_\nu,e_\theta\rangle,\qquad
+       \rho_\nu W\subseteq\langle\rho_\nu,\rho_\theta\rangle .
+\end{array}
+\end{equation}
+In the second line use $g(\nu)\ne0$ to transfer the row equation.
+In the first, $gk=e_\theta$ and the lift of $k$ is killed by $g^2$.
+
+The table records the restriction in Jordan coordinates. Affine
+changes of $M$ give the listed eigenvalues, one per block, with
+$a\ne0,1$. Delete the indicated row and column of the skew matrix.
+\[
+\begin{array}{ccccc}
+\toprule
+\text{Lengths}&\text{Eigenvalues}&\theta&\text{Index}&\text{Roots of }m/g\\\midrule
+4&0&0&4&\{0\}\\
+3,1&0,1&0&3&\{0,1\}\\
+   &&1&4&\{0\}\\
+2,2&1,-1&1&2&\{1,-1\}\\
+   &&-1&4&\{1,-1\}\\
+2,1,1&0,1,a&0&2&\{0,1,a\}\\
+    &&1&3&\{0,a\}\\
+    &&a&4&\{0,1\}\\\bottomrule
+\end{array}
+\]
+
+\subsection{Multiplicity and variation}
+Write $F(X)=\det X$ on $W$. Each irreducible homogeneous factor $G$
+of $F$ gives $G(M-zI)$ of full degree in $z$ since $G(I)\ne0$.
+It is irreducible over $\kk(W)$ by the linear change of variables
+$(M,z)\mapsto(M-zI,z)$ and Gauss's lemma. Distinct factors remain
+coprime and each is separable. Thus the multiplicities at general $M$
+are precisely the exponents in $F$. Since a simple spectrum is excluded,
+either $F$ has a repeated linear factor or $F$ is the square of an
+irreducible quadratic, up to scale. In the former case all multiple
+eigenvalues are linear forms in $M$.
+
+We use the following genericity convention. One can choose the
+complement of $I,M$ and the cyclic coordinates on open sets by
+nonzero minors. Order the distinct roots in a splitting field over
+$\kk(W)$. The restrictions are tested by ranks and polynomial identities
+after clearing these minors. Hence over general $M$ a finite choice
+of type and labelled roots can be made at the generic point. More
+explicitly, on an irreducible component of the ordered-root cover
+dominating $W$ a finite union of proper closed sets cannot cover a
+dense open set. The alternatives \eqref{eq:exception} and \eqref{eq:moving} themselves are tested by
+linear dependence and inclusions. For a specified irreducible factor
+$G$, the incidence $G(M-\lambda I)=0$ is the product of $G(B)=0$
+and the $\lambda$-line via $M=B+\lambda I$. Consequently a generic
+assertion depending only on $(M,\lambda)$ for that factor holds for a
+general $B$ there. Conjugate roots satisfy the conjugate identities.
+
+\begin{lemma}\label{lem:lines}
+Let $L\subset W$ be the three-space defining a linear factor, and let
+$B=M-\lambda I$ be general in $L$. It has rank three by cyclicity.
+Suppose $\dim W\ker B\le2$ for general $B$, meaning that for a
+generator $e(B)$ of the kernel, $\dim W e(B)\le2$. Then the lines
+$\ker B$ span a \emph{fixed plane} $K\subset V$. The transpose version
+holds for left kernels.
+\end{lemma}
+\begin{proof}
+Indeed $\{X\in W:Xe(B)=0\}$ has dimension at least two and lies in $F=0$.
+It contains $B$, which lies on no other component, so by irreducibility
+it is contained in $L$. Thus the rational kernel map on $\PP(L)$
+is constant along a line through a general point. Represent it by a
+nonzero column of the adjugate divided by the common factor of its
+entries. Its base locus is finite, since polynomials without common
+factor on a projective plane have only finitely many common zeros.
+The map is nonconstant by the rank-one-slice exclusion. For two
+different general values the corresponding lines meet in the base
+locus, because the map takes its constant value at every defined
+point of each line. Fix one such line. All general points outside
+its value therefore lie on lines through one of finitely many base
+points on it. For some fixed nonzero representative $B_0$ of such a
+point, $B_0 e(B)=0$ holds densely, hence generically. Since
+$\rk B_0\ge2$ and the map is nonconstant, the span is
+exactly $\ker B_0$ of dimension two.
+\end{proof}
+
+\subsection{A fixed member of the restricted pencil}\label{sec:fixed}
+At a multiple $\theta$ the coefficient $c$ in \eqref{eq:exception} is zero at general
+$M$. For a block of length $n\ge2$ write $N=J_n(0)$. The corresponding
+cluster of $M+tA$ stays a single eigenvalue of multiplicity $n$ over
+$\kk[[t]]$. Indeed the distinct roots of the reduced determinant
+lift separately, since their derivatives are units. In the characteristic
+polynomial at $\theta+\delta$ the coefficient of $t$ is therefore
+divisible by $\delta^{n-1}$. Expanding the determinant to first order
+on that block, the local coefficient is
+$-\sum_{j=0}^{n-1}\delta^{n-1-j}\tr (N^j A_{\theta\theta})$,
+multiplied by a unit in $\delta$, modulo $\delta^n$.
+Thus $\tr (N A_{\theta\theta})=0$. Formula \eqref{eq:exception} makes this
+$(n-1)c$. It follows that $A$ preserves both the right and left
+eigenlines at $\theta$. Their eigenvalues on $A$ coincide, since both
+give roots in the same unsplit cluster of $M+tA$. In particular
+\[
+B=M-\theta I,\qquad C=A-d I
+\]
+are independent and have the same specified right and left null
+vectors, with $d$ the common eigenvalue of $A$ on those lines.
+Call the projective plane defined by a repeated linear factor a
+\emph{repeated plane}. On such a plane we can apply Lemma~\ref{lem:lines},
+since the annihilator of the right null line in $W$ contains $B,C$. For an irreducible quadratic
+square we use this simultaneous pair in Section~\ref{sec:quadric}.
+
+At a simple $\theta$ choose any multiple $\mu$ of length $n$. The
+compression of $A$ to the blocks away from $\theta$ is multiplication.
+Let $r$ be the row from the $\mu$ block to $\theta$, and $p$ the
+column in the opposite direction. We have $r_1 p_n=0$. Indeed, at
+the spectral parameter $\mu+t d$ with $d$ the constant term of the
+$\mu$ block, the Schur complement on that block has the form
+\[
+-N-tP(N)-t^2\gamma(t)p r,\qquad
+        P(0)=0,\quad \gamma(0)=(\mu-\theta)^{-1}.
+\]
+The determinant has coefficient $-\gamma(0)r_1p_n$ at degree two,
+by the adjugate of $-N$. For $n\ge2$ the common root of the cluster
+is $\mu+t d+O(t^2)$, by the first-order trace computation above
+(comparing the $\delta^{n-1}$ term). Hence the full determinant is
+divisible by $t^{2n}$, and the eliminated determinant is a unit.
+Equivalently, if $r_1p_n\ne0$, set $t=s^n$ and the spectral
+parameter to $\mu+td+s^2y$. Dividing the local determinant by $s^{2n}$
+gives constant term $y^n-\gamma(0)r_1p_n$, by the same adjugate
+expansion. Its simple roots would split the cluster at order $t^{2/n}$.
+This proves the claim. Thus $A$ preserves the right or the left
+eigenline at $\mu$. Along with $I,M$ this gives the dimension condition
+of Lemma~\ref{lem:lines} on a repeated plane, on one side or the other.
+
+\subsection{A moving member of the restricted pencil}
+If $\nu$ in \eqref{eq:moving} belongs to a repeated plane, Lemma~\ref{lem:lines} applies directly.
+For an irreducible quadratic square both blocks have length two.
+The case $\nu=\theta$ would give a common eigenvector, since the
+derivative of $\det$ at $M-\theta I$ vanishes in every direction
+of $W$, so $\rho_\theta X e_\theta=0$ for all $X\in W$. This removes
+the second vector of the length-two block in \eqref{eq:moving}. If $\nu\ne\theta$,
+conjugating the two roots interchanges them. Applying \eqref{eq:moving} to both
+shows that $W$ preserves $\langle e_\theta,e_\nu\rangle$. Section~\ref{sec:quadric}
+handles this case.
+
+It remains to consider \emph{simple} $\nu$, necessarily different from
+$\theta$, when there is a repeated plane. If $\nu$ has degree greater than one over
+$\kk(W)$, the residual factor has degree two and the other
+simple root is its conjugate. For simple $\theta$ the conjugate
+inclusions again give an invariant plane. If $\theta$ is multiple
+we instead show that $\nu$ must be linear. Normalize the left vector
+$l$ by $l e_\nu=1$. Write $e=e_\nu$ and expand the simple eigenpair
+of $M+tX$, keeping $l e(t)=1$. The first two coefficients satisfy
+\[
+\nu_1=lXe,\qquad
+ (M-\nu I)e_1=-(X-\nu_1 I)e,\qquad
+ \nu_2=lXe_1 .
+\]
+By \eqref{eq:moving}, $e_1$ is a multiple of $e_\theta$ and $lX$ belongs to
+$\langle l,\rho_\theta\rangle$. Both rows kill $e_\theta$ when
+$\theta$ is multiple. Hence all second directional derivatives of
+$\nu$ vanish. This calculation is valid at the generic point for
+every $X$. In characteristic zero the coordinate derivations extend
+uniquely to the separable splitting field, and their common constants
+are $\kk$ (differentiate the monic minimal polynomial of a
+constant to see its coefficients are constants). Polarization makes
+each first derivative constant. Subtracting the associated linear form
+leaves a constant, zero by homogeneity. This proves linearity.
+
+For linear $\nu$, Lemma~\ref{lem:lines} shows that the $e_\nu$ span a fixed plane $K$.
+The normalized eigenvector of $M+tX$ stays in $K$, since the
+kernel inclusion holds on a dense open set and is given by polynomial
+identities in the adjugate. Thus $e_1\in K$. By the first-order
+equation it is a nonzero multiple of $e_\theta$ for some $X$, since
+otherwise $W e_\nu$ is a line.
+Thus $K=\langle e_\nu,e_\theta\rangle$ at general $M$ and \eqref{eq:moving} gives
+$WK\subset K$ by spanning, since $We_\nu\subset K$ for the varying lines that span $K$. In every invariant-plane case with a
+repeated linear factor, one diagonal two-by-two block has a
+characteristic polynomial split into linear eigenvalue forms on $W$.
+Indeed its determinant and that of the other block multiply to $F$,
+and at least one quadratic splits. Such a block has a common eigenline.
+To verify this, subtract one eigenvalue form times $I_2$. The resulting
+singular linear space has a common image line or a common kernel line,
+by adding any two rank-one maps. Either is invariant, and the scalar
+case is immediate. Applied to the first block or to the transpose of
+the quotient block this gives a rank-one slice. This finishes the
+simple-$\nu$ case.
+
+We are left with two geometric constructions. For a repeated linear
+factor the general right or left null lines on the selected plane span a fixed
+two-dimensional space by Lemma~\ref{lem:lines}. For a quadratic
+square we have an invariant plane or a family of lines with both
+null vectors fixed along each line.
+
+\section{Eight terms from a repeated plane}\label{sec:plane}
+We have $W=\kk I\oplus L$ with $\det(tI+B)$ divisible by $t^2$
+for every $B\in L$. The general $B$ has rank three. After transposing
+if necessary, we can assume its right null lines span a plane $K$. All restrictions
+$B|_K$ have rank at most one, by polynomial continuation. Their kernels
+vary, so by the rank-one-space argument their images lie in a common
+line $\kk b$. The coefficient rows on $K$ span $K^*$. We have
+$b\notin K$, since otherwise $Wb\subset\kk b$.
+
+Complete a basis of $K$ by $b,c$ and put $U=\langle b,c\rangle$.
+Use coordinates $(p_1,p_2,z)$ on $L$ with $B|_K=b p^T$. Write
+$p=(p_1,p_2)^T$ and $Jp=(-p_2,p_1)^T$. Suppress the variables $(p,z)$
+on the right in
+\begin{equation}\label{eq:normal}
+B(p,z)=
+ \begin{pmatrix}
+      0_{2\times2}& P\\
+      p^T & h\\
+      0 & r
+ \end{pmatrix},
+\end{equation}
+where $P:U\to K$ and $h,r\in U^*$ are linear in $(p,z)$.
+A subscript $z$ denotes the coefficient of $z$, and $p$ as subscript
+denotes the part linear in $p$. In particular $B(0,1)$ has rank two,
+since it kills $K$ and a rank-one slice is excluded. The row $r$ is
+not identically zero, by the left eigenvector exclusion.
+
+For general $(p,z)$ the right kernel is $\kk Jp$ in $K$.
+Since the coefficient of $t$ in $\det(tI+B)$ vanishes, the left
+null vector kills $Jp$ by the rank-one adjugate formula. It also
+kills $b\in\im B$. Its restriction to $K$ is nonzero
+for general $(p,z)$ because $r\ne0$. The left null vector thus has coordinates
+$(\lambda p^T,0,\mu)$ with $\lambda\ne0$. Its last two equations give
+\begin{equation}\label{eq:wedge}
+(p^T P)\wedge r=0 .
+\end{equation}
+
+\smallskip\noindent\emph{The four free entries.} View the tensor as the map
+$(k,w)\mapsto[(t,p,z)\mapsto(tI+B(p,z))(k,w)]$ for $k\in K,w\in U$.
+Here $w=(\xi,\eta)^T$ in the chosen basis. Four rank-one terms give
+the whole restriction to $K$, namely the terms
+$e_i\, t\, k_i$ and $b\,p_i\,k_i$, $i=1,2$, with $e_i$ the basis of
+$K$. In each term add an arbitrary linear form of $w$ to $k_i$.
+Subtracting those four terms leaves the following pencil on $U$,
+with columns ordered as $t,p_1,p_2,z$ in the formula
+\begin{equation}\label{eq:residual}
+\mathcal D(w)=
+     \begin{pmatrix}
+        a(w) & P_p(w) & P_z w\\
+        \xi  & g(w)   & h_z w\\
+        \eta & r_p(w) & r_z w
+     \end{pmatrix}.
+\end{equation}
+Here $P_p(w)p=P(p,0)w$, $r_p(w)p=r(p,0)w$, and the two-entry column
+$a$ and two-entry row $g$ are arbitrary linear in $w$. In particular
+$g$ includes the original $h(p,0)w$. It suffices to obtain a binary
+quartic $\det\mathcal D$ with four distinct projective zeros.
+Formula \eqref{eq:pencil} then supplies the four remaining terms.
+
+If a highest coefficient in a scalar parameter is a square-free
+quartic then a general parameter works by homogeneity of the
+discriminant.
+
+\subsection{Two independent row directions}
+
+The two entries of $r$ are coprime linear forms. By \eqref{eq:wedge},
+$p^T P=\ell(p,z)r$ for a linear form $\ell$, allowing zero.
+
+If $\ell_z\ne0$, the $z^2$ and $zp_i$ coefficients give
+$r_z=0$ and $p^T P_z=\ell_z r(p,0)$. Thus $P_z$ and the map
+$w\mapsto r_p(w)$ are invertible. Scale both $a,g$ by $s$.
+The coefficient of $s^2$ in the determinant of \eqref{eq:residual} is
+\[
+\det[a(w),P_z w]\,
+           \det\begin{pmatrix}g(w)\\r_p(w)\end{pmatrix}.
+\]
+Each factor can be an arbitrary binary quadratic. Indeed after a
+linear change the fixed pair of entries is $(\xi,\eta)$ and the
+determinants span all three monomials. Choose disjoint simple zeros.
+
+If $\ell_z=0$, write $\ell=p^T l$ with $l\in K$. Then
+$P-l r=Jp\,d$ for a fixed $d\in U^*$ by the linear syzygy of $p_1,p_2$.
+Replace $c$ by $c+l$. In \eqref{eq:normal} this changes $P$ to $P-l r$,
+leaves $r$ unchanged and only changes $h$ otherwise. In these new
+coordinates $P=Jp\,d$, with $d\ne0$ by the left eigenvector exclusion.
+Also $D=\left(\begin{smallmatrix}h_z\\r_z\end{smallmatrix}\right)$
+is invertible by the rank of $B(0,1)$.
+Write $\alpha=d w$, $\delta=r_z w$, $\beta=h_z w$.
+Expanding \eqref{eq:residual} or eliminating its $p$ columns in the upper block gives
+\begin{equation}\label{eq:quartic}
+\det\mathcal D
+   =\alpha\big[\alpha(\xi\delta-\eta\beta)
+               -\delta\,g(w)J^{-1}a(w)
+               +\beta\,r_p(w)J^{-1}a(w)\big].
+\end{equation}
+If $\alpha,\delta$ are independent, take $a$ invertible as a function
+of $w$ and vary $g$ by a scalar multiple of a row giving a quadratic
+with two distinct zeros away from $\alpha\delta=0$. The leading
+quartic works. Otherwise $\delta$ is a nonzero multiple of $\alpha$.
+At the zero $w_0$ of $\alpha$, $\beta(w_0)\ne0$ and $r_p(w_0)\ne0$,
+the latter by the row-span hypothesis. Choose $a$ invertible with
+$r_p(w_0)J^{-1}a(w_0)\ne0$. The cubic in brackets then has nonzero
+value there, and varying $g$ adds $\alpha$ times an arbitrary quadratic.
+Thus every cubic with that same value at a chosen representative of
+$w_0$ occurs. Choose one with three distinct zeros avoiding $w_0$.
+
+\subsection{One row direction}
+
+Write $r=\tau(p,z)r_0$. We must have $r_0 b\ne0$, since otherwise
+the last row of $W$ is supported only in the last column. Choose
+$c$ in $\ker r_0$ and absorb the scale so $r w=\tau\xi$.
+Equation \eqref{eq:wedge} implies $P c=\kappa Jp$ for a constant $\kappa$.
+If $\kappa=0$ then $B(K+\kk c)\subseteq\kk b$, so
+$\rk B\le2$, impossible. Thus
+\[
+P w=\kappa\eta Jp+\xi(Lp+zv),\qquad \kappa\ne0 .
+\]
+Scale $a,g$ together by $s$. Expanding along the third row gives
+the coefficient of $s^2$ as
+\[
+       g_2(w)\det[a(w),C_1(w)]-g_1(w)\det[a(w),C_2(w)]
+\]
+where, for $i=1,2$, we set
+\begin{equation}\label{eq:column}
+C_i(w)=\tau_z\,\xi\big(\kappa\eta J e_i+\xi L e_i\big)
+                        -\tau_i\,\xi^2 v ,
+\end{equation}
+where $\tau_i$ is the coefficient of $p_i$.
+
+If $\tau_z\ne0$, take one entry of $g$ zero and use the other.
+Write $C_i=\xi(u\eta+v'\xi)$ with $u\ne0$. If $u,v'$ are independent,
+the determinant with $a$ gives $\xi$ times an arbitrary quadratic.
+If dependent, it gives the product of $\xi$, a linear form independent
+of $\xi$, and an arbitrary linear form. In either case choose this
+cubic and the nonzero entry of $g$ with four disjoint simple zeros.
+
+If $\tau_z=0$, then $v\ne0$ and $h_z c\ne0$ by the rank of $B(0,1)$.
+At $\xi=0$ the determinant of \eqref{eq:residual} is nonzero for $\eta\ne0$ for
+\emph{all} choices of $a,g$, by the last row, last column and
+$\kappa\eta J$. For $\xi\ne0$ choose $i$ with $\tau_i\ne0$.
+Then $C_i(w)=-\tau_i\xi^2 v\ne0$, so the determinant has a nonzero
+coefficient involving both $a$ and $g$ at that point. Hence there is
+no projective zero common to all choices.
+
+To finish, treat the eight scalar coefficients of $a,g$ as independent
+indeterminates. The determinant has degree at most one in each, by
+multilinearity in rows and columns. If it had a repeated factor over
+the rational function field in those indeterminates, Gauss's lemma
+would give a squared polynomial factor of positive $w$-degree in
+the joint polynomial ring. That factor must be independent of every
+indeterminate by the degree bounds. This contradicts the absence of
+a common zero. In characteristic zero square-freeness over this field
+implies geometric square-freeness, by separability on affine charts.
+Thus the discriminant is nonzero. This completes \eqref{eq:residual} in every case.
+
+\section{The square of an irreducible quadratic}\label{sec:quadric}
+Write $F=Q^2$ with $Q$ irreducible, $Q(I)=1$. The rank of the
+quadratic form is three or four. Denote the quadric in $\PP(W)$
+by $\mathcal Q$. We may suppose that every two rank-two points span a
+line on $\mathcal Q$, by Lemma~\ref{lem:pencil}. Accordingly
+their entire linear span is totally isotropic for $Q$ by polarization.
+
+\subsection{An invariant plane}
+
+First suppose $W$ preserves a plane $K$. Write the diagonal blocks
+as $P,Z$ and the upper right block as $Y$. Both determinants are $Q$
+by factorization and normalization. Thus $P(X)$ and $Z(X)$ have
+the same characteristic polynomial for every $X$, by evaluating at
+$X-sI$.
+
+If $Q$ has rank three, the kernels of $P,Z$ are contained in the
+one-dimensional radical of $Q$. A block map cannot be invertible
+as a linear map to $M_2$, since the determinant there has rank four.
+Thus both kernels equal that radical. Its generator is supported
+in the upper right block and has rank two by exclusion. Its image
+and kernel are $K$, so the eight-term block construction of Lemma~\ref{lem:block} applies.
+
+If $Q$ has rank four, both block maps are isomorphisms. On every
+projective line of $\mathcal Q$ there is a rank-two point. Indeed
+on that line both blocks have rank one everywhere. Choose a primitive
+left null row $l$ of $P$ and a primitive right null column $v$ of $Z$
+by taking an adjugate row or column and dividing out common factors
+in the two line coordinates. They have homogeneous degrees zero or
+one and never vanish. The whole matrix has rank two exactly if
+$lYv=0$, since this says $Y(\ker Z)\subseteq\im P$.
+This binary form has positive degree or vanishes identically.
+On the other hand a totally isotropic space has vector dimension at
+most two by nondegeneracy. Its projectivization cannot meet every line
+on a smooth quadric. In the coordinates $P=u v^T$ the lines fix one
+of the two projective factors, by the rank-one-space argument, and
+two distinct lines fixing the same factor are disjoint. This is a
+contradiction. Equivalently two of the rank-two points give the
+diagonalizable pencil already treated.
+
+\subsection{Lines with both null vectors fixed}
+
+In the remaining case of Section~\ref{sec:fixed} a general $[B]\in\mathcal Q$ lies on
+a line of matrices all killing its right and left null vectors.
+Every such line contains a rank-two point. Delete the shared zero row
+and column in suitable bases and use the homogeneous cubic determinant
+of the remaining $3\times3$ pencil, nonzero at $B$.
+
+For rank three the quadric is a cone and every line passes through
+the vertex $[B_0]$. Indeed projection modulo the radical gives a
+nondegenerate ternary form with totally isotropic subspaces of
+dimension at most one. Hence $B_0$ kills all the general right null
+lines. These span a plane $K=\ker B_0$, since a constant kernel on
+$\mathcal Q$ would be a common kernel on its linear span $W$, and
+$\rk B_0\ge2$. All two-row minors of $X|_K$ vanish
+on $\mathcal Q$, so they are constant multiples of $Q$, by irreducibility
+and degree. Evaluating at $I$ now gives
+$\bigwedge^2(X|_K)=Q(X)\bigwedge^2(I|_K)$.
+Thus $XK=K$ for general $X$ and $W$ preserves $K$. Apply the preceding invariant-plane argument.
+
+For rank four, identify $\mathcal Q$ with the rank-one $2\times2$
+matrices projectively, by a linear change taking $Q$ to the ordinary
+determinant. Its two families of lines are as above. Infinitely many
+of the simultaneous-null-vector lines are in one family and are
+pairwise disjoint. Their rank-two points are distinct and lie in a
+totally isotropic space, hence on a single projective line $\PP(H)$.
+The whole line has rank two by the minors and the exclusion of rank
+one. It is in the opposite family.
+
+Let $e_B,l_B$ be the right and left null vectors of a general $B$.
+We claim
+\begin{equation}\label{eq:nonzero}
+H e_B\ne0,\qquad l_B H\ne0 .
+\end{equation}
+Otherwise, in the first case, the general null lines span a plane
+$K$ killed by all of $H$, by the same dimension argument as for the
+vertex. The rank of $X|_K$ is at most one on $\mathcal Q$ and the map
+$X\mapsto X|_K$ factors through $W/H$. The projection of the affine
+cone of $\mathcal Q$ onto $W/H$ is dense. In fact for $X\notin H$
+the polar pairing of $X$ with $H$ is nonzero since $H^\perp=H$,
+so one can solve $Q(X+C)=0$ linearly for $C\in H$.
+This would give $\rk (I|_K)\le1$, a contradiction.
+Transposition proves the other assertion.
+
+Choose a complementary two-space to $H$ whose projective line meets
+$\mathcal Q$ in two distinct general points $[B_1],[B_2]$ satisfying
+\eqref{eq:nonzero}. For example take their span, requiring independent projections
+modulo $H$ and nonzero mutual polar pairing. These are nonempty
+open conditions on the irreducible product $\mathcal Q^2$ by the
+projection calculation and nondegeneracy. Choose $C\in H$ with
+$C e_{B_i}\ne0$ and $l_{B_i} C\ne0$ for both $i$, and complete it
+to a basis $C,C'$ of $H$. Write $C=UV$ with inner dimension two
+and full factors. For a column $a$ and row $b$ of size two with
+$ba\ne0$ put
+\[
+D=U\,\frac{ab}{ba}\,V .
+\]
+Both $D,C-D$ have rank one. Choose $a,b$ so $l_{B_i} D e_{B_i}\ne0$
+for both $i$, possible by the four nonzero linear forms from \eqref{eq:nonzero}.
+Decompose $C'$ by two independent columns as well. These four terms
+allow arbitrary multiples of $D$ in the two remaining slices.
+
+In the pencil $sB_1+tB_2$ add $\epsilon(s+t)D$. Its determinant is
+\[
+c_0 s^2t^2+\epsilon(s+t)
+                  \tr (\adj (sB_1+tB_2)D),
+                  \qquad c_0\ne0 .
+\]
+The coefficient of $\epsilon$ is nonzero at both coordinate points.
+The quartics are therefore coprime. As in Lemma~\ref{lem:C2},
+only finitely many fibers of their ratio have a multiple point.
+For any other parameter \eqref{eq:pencil} gives four more terms.
+Together with Section~\ref{sec:plane} this proves Proposition~\ref{prop:obs}.
+
+\section{Simultaneous choices and conclusion}\label{sec:assembly}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:witness} gives the lower bound. By
+Propositions~\ref{prop:seven}, \ref{prop:sing} and~\ref{prop:der}
+and Lemma~\ref{lem:pencil}, we may assume the standing exclusions
+and choose a general cyclic $M$. Unless eight terms already suffice,
+Proposition~\ref{prop:pf} gives a simple root or a double root passing
+the coefficient test for general nonsingular $\omega\in\Sigma_M$.
+
+The obstruction in Proposition~\ref{prop:obs} is constructible:
+on the ordered-root cover, clear pivots in the two-column minors
+of \eqref{eq:restrict} and the skew test on a kernel basis, then
+take the union over eigenvalues. If the obstruction is dense,
+that proposition gives eight terms. Otherwise every rank-two root
+for general $M,\omega$ has a cyclic kernel vector.
+
+Fix such a root $A$ and a transverse $D$. On $V\times\PP(K)$,
+Lemma~\ref{lem:C2} gives a nonempty open set satisfying (C2).
+Normalize $u^*x=1$ there. By \eqref{eq:krylov} the cubic discriminant
+is regular, and Proposition~\ref{prop:cubic} makes it generically
+nonzero: \eqref{eq:rankone} would give a rank-one slice. At a double
+root, for a fixed basis $x_1,x_2$ of $K$, we also require
+\[
+  \pair{J_{x_1}Ax_2-J_{x_2}Ax_1}{Y_x}\ne0 .
+\]
+By the trilinear formula a change of basis multiplies this test by a
+nonzero determinant, so it is equivalent to \eqref{eq:b}. It holds on
+a nonempty open set by Proposition~\ref{prop:pf}. The opens intersect
+by irreducibility, even though their witnesses may differ.
+Proposition~\ref{prop:abs} now gives eight terms.
+\end{proof}
+
+\section{Open questions}
+What is the maximal rank of a real $4\times4\times4$ tensor?
+The exterior-algebra example still gives a lower bound of eight.
+The upper-bound argument, however, requires more than the existence
+of complex solutions. For which real four-dimensional matrix spaces
+can one choose the perturbation and the residual pencil of
+Section~\ref{sec:absorb} so that both have simple real spectra?
+
+\begin{thebibliography}{99}
+\bibitem{AL} M. D. Atkinson and S. Lloyd,
+Bounds on the ranks of some 3-tensors,
+\emph{Linear Algebra Appl.} \textbf{31} (1980), 19--31.
+\bibitem{AS} M. D. Atkinson and N. M. Stephens,
+On the maximal multiplicative complexity of a family of bilinear forms,
+\emph{Linear Algebra Appl.} \textbf{27} (1979), 1--8.
+\bibitem{Blaser} M. Bläser,
+Lower bounds for the bilinear complexity of associative algebras,
+\emph{Comput. Complexity} \textbf{9} (2000), 73--112.
+\bibitem{BM} J. Buczyński and M. Michałek,
+The asymptotics of maximal rank of three-way tensors,
+preprint (2026), \href{https://arxiv.org/abs/2611.34052}{arXiv:2611.34052}.
+\bibitem{Lick} T. Lickteig, Typical tensorial rank,
+\emph{Linear Algebra Appl.} \textbf{69} (1985), 95--120.
+\bibitem{OMR} Open Math Results,
+Improved bounds $8\le\MaxR_{\mathbb C}(4,4,4)\le9$ and complete
+singular-slice classification for $4\times4\times4$ complex tensors,
+\href{https://github.com/kolinhuang0427/open-math-results/tree/main/targets/atkinson-1980-max-rank-4x4x4-c}{unpublished manuscript (2026)}.
+\bibitem{SMS} T. Sumi, M. Miyazaki and T. Sakata,
+About the maximal rank of 3-tensors over the real and the complex
+number field, \emph{Ann. Inst. Statist. Math.} \textbf{62} (2010),
+807--822, \href{https://arxiv.org/abs/0806.4048}{arXiv:0806.4048}.
+\bibitem{Yang} J. Yang,
+Maximal rank of $4\times4\times4$ and $k\times4\times3$ tensors
+over $\mathbb F_2$, preprint (2026),
+\href{https://arxiv.org/abs/2609.05648}{arXiv:2609.05648}.
+\end{thebibliography}
+\end{document}

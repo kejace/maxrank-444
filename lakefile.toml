@@ -1,0 +1,19 @@
+name = "maxrank-444"
+version = "0.1.0"
+defaultTargets = ["Maxrank444", "Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Maxrank444"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

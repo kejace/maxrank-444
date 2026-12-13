@@ -1,0 +1,97 @@
+version: "v0.4"
+
+project:
+  name: "The maximal rank of a 4 × 4 × 4 tensor is eight"
+  description: >-
+    Complete pure-Mathlib Lean 4 formalization proving that the maximal tensor rank of a
+    complex 4 × 4 × 4 tensor is exactly 8 (one above Lickteig's generic rank 7), together
+    with the sub-format upper bound MaxR_ℂ(4, 4, 3) ≤ 7. The lower bound is attained by
+    exterior multiplication on two generators; the upper bound combines rank-one absorption
+    on cyclic slices, binary Pfaffian selection, discriminant strata, moving/fixed root
+    closure, and noncyclic determinant-surface geometry across Lean 4.36 module files
+    using only standard foundational axioms.
+  license: "Apache-2.0"
+  authors:
+    - "Kristoffer Josefsson"
+  responsible_maintainers:
+    - "Kristoffer Josefsson"
+
+classification:
+  arxiv: []
+  msc2020:
+    - "15A69"
+    - "15A21"
+    - "14N07"
+    - "14L30"
+
+sources:
+  - title: "The maximal rank of a 4 × 4 × 4 tensor is eight"
+    authors:
+      - "Kristoffer Josefsson"
+    contributors:
+      - name: "Kristoffer Josefsson"
+        role: "author"
+    id: "maxrank-444-2026"
+    type: "original-proof"
+    location: "paper/maxrank444.tex"
+    relationship: "formalizes"
+    note: "Companion 32-page manuscript included under paper/."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+
+related_formalizations: []
+
+status:
+  scope: "complete-core"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gpt-6.1-sol"
+        - "claude-opus-5-5"
+      framework: "aimax / Lean 4.36"
+      tool_setup: "Lean 4 v4.36.0 with Mathlib v4.36.0, etale slot governance, lake comparator"
+      cost:
+        wall_time: "~1 day of parallel modular formalization and proof golfing"
+        spend_usd: "subscription quota"
+        hardware: "Linux x86_64 workstation (40 cores, 250 GB RAM)"
+      prompting_notes: "Modular decomposition into pure-Mathlib Lean 4.36 module files covering lower bound (exterior algebra), 4×4×3 rank-7 bound, singular/derogatory reductions, Step 1 Pfaffian & moving/fixed root closure, Step 2 simultaneous cyclic absorption, and Step 3 noncyclic determinant-surface geometry."
+  spend_usd: "subscription quota"
+  notes: "Zero custom axioms, zero sorry, zero native_decide."
+
+fidelity:
+  divergences: >-
+    The exact complex maximal rank MaxR_ℂ(4, 4, 4) = 8 and the sub-format bound
+    MaxR_ℂ(4, 4, 3) ≤ 7 are completely kernel-checked in Lean 4 over ℂ with zero
+    unproved hypotheses. The standard Lefschetz field-transfer corollary from ℂ to an
+    arbitrary algebraically closed field of characteristic zero is given as a paper
+    proof in the companion manuscript.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Kristoffer Josefsson"
+  notes: "Verified via check-lean-sources.py, validate-formalization.rb, and lake comparator (Lean 4.36 + con-ron + nanoda)."
+
+alignment:
+  namespace: "Maxrank444Challenge"
+  statements:
+    - source: "Theorem 1.1 (Exact maximal rank of complex 4 × 4 × 4 tensors is 8)"
+      lean: "Maxrank444Challenge.exactMaxRank_444_eight"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by Maxrank444.exactMaxRank_444_eight."
+    - source: "Proposition (Maximal rank of complex 4 × 4 × 3 tensors is at most 7)"
+      lean: "Maxrank444Challenge.maxRankLe_complex_443_seven"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by Maxrank444.maxRankLe_complex_443_seven."
+
+acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."

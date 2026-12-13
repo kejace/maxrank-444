@@ -1,0 +1,6 @@
+# Writes gitrev.tex before each build so every paper shows the commit it was built from.
+# "-dirty" is appended when the working tree differs from that commit in docs/paper/.
+my $rev = `git rev-parse --short=10 HEAD 2>/dev/null`; chomp $rev;
+$rev = 'unknown' if $rev eq '';
+system('git diff --quiet HEAD -- . 2>/dev/null') == 0 or $rev .= '-dirty';
+open(my $fh, '>', 'gitrev.tex'); print $fh "\\def\\gitrev{$rev}\n"; close $fh;
