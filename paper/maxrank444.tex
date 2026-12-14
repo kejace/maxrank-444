@@ -2277,10 +2277,8 @@ Proposition~\ref{prop:witness} still forces $\MaxR_{\mathbb R}(4,4,4)\ge8$.
 Let $\operatorname{realify}_2\colon M_2(\mathbb C)\hookrightarrow M_4(\mathbb R)$
 denote the standard realification embedding, replacing each complex entry
 $a+bi$ by the $2\times2$ real block $\smat{a&-b\\b&a}$. In this section we
-record two unconditional real upper bounds that have been formalized and
-3-kernel verified (Lean~4.36, \texttt{con-ron}, and \texttt{nanoda\_bin})
-across the 15 modules (9{,}174 lines) of \texttt{Maxrank444/Real/}
-(commit \texttt{782cced}).
+establish two unconditional real upper bounds, both formally verified in
+Lean~4 alongside the complex theorem above.
 
 \begin{theorem}[Universal real rank of complex $2\times2$ slice spaces]\label{thm:m2c-real}
 For every four-slice family $T_1,\dots,T_4\in M_2(\mathbb C)$, the realified
@@ -2288,10 +2286,7 @@ tensor $(\operatorname{realify}_2(T_k))_{k=1}^4$ in $M_4(\mathbb R)$ has
 real tensor rank at most eight.
 \end{theorem}
 
-In the formalization this is exported as
-\texttt{\small Maxrank444Challenge.\allowbreak m2c\_universal\_real\_rank\_le\_eight}
-(via \texttt{\small Maxrank444.Real.\allowbreak m2c\_universal\_rank\_le\_eight}).
-One of its main components is a standalone real-rank theorem valid for
+One of its main ingredients is a standalone real-rank theorem valid for
 arbitrary real four-spaces in $M_4(\mathbb R)$:
 
 \begin{theorem}[Complete real invariant-plane theorem]\label{thm:real-invplane}
@@ -2301,10 +2296,9 @@ generally, maps a fixed real two-plane $P$ into a fixed real two-plane $Q$).
 Then the real tensor rank of $(U_1,\dots,U_4)$ is at most eight.
 \end{theorem}
 
-The proof of Theorem~\ref{thm:m2c-real} assembles four kernel-checked
-ingredients:
+The proof of Theorem~\ref{thm:m2c-real} assembles four components:
 \begin{enumerate}
-\item[(i)] \emph{Hat Duality} (\texttt{\small M2CHatDuality.lean}).
+\item[(i)] \emph{Hat duality and singular reduction.}
 Identify $\mathbb R^4$ with Hamilton's quaternions $\mathbb H$ in the
 ordered basis $(e_0,e_1,e_2,e_3)=(1,i,j,k)$, and let $L_p,R_q\in M_4(\mathbb R)$
 denote left and right quaternion multiplication. The sixteen products
@@ -2321,22 +2315,15 @@ onto $\mathbb R_{>0}\cdot O^-(4)$, the cone of positively scaled
 negative-determinant orthogonal matrices (using $-I_4\in\mathrm{SO}(4)$).
 Thus a real slice space $W\subset M_4(\mathbb R)$ has real rank at most eight
 if and only if $\widehat W$ lies in the span of eight elements of $O^-(4)$.
-In \texttt{\small M2CSingularReduction.lean} and
-\texttt{\small M2COneLineNormalForm.lean},
-every four-space $W\subset M_2(\mathbb C)$ containing a nonzero singular
+Every four-space $W\subset M_2(\mathbb C)$ containing a nonzero singular
 matrix either splits via two singular slices with invertible sum (giving a
 real diagonalizable $4+4$ decomposition), lies in the $d=2$ invariant-plane
 stratum, or reduces to the singular $d=1$ normal form $W_{\mathrm{nf}}(f_1,f_2)$
 (including the residual space $W_0$ at $f_1=0$). Hat duality and complex
-outer-product doublets supply three exact eight-term certificates
-(\texttt{\small M2CVerticalLineRank8.lean},
-\texttt{\small M2CDoubletCertificate.lean},
-\texttt{\small M2CDoubletAssembly.lean}) covering all parameter regimes of
-$W_{\mathrm{nf}}(f_1,f_2)$ and $W_0$.
+outer-product doublets supply three explicit eight-term certificates
+covering all parameter regimes of $W_{\mathrm{nf}}(f_1,f_2)$ and $W_0$.
 
-\item[(ii)] \emph{Finsler--Calabi definite reduction}
-(\texttt{\small M2CDefiniteReduction.lean},
-\texttt{\small M2CDivisionRank8.lean}).
+\item[(ii)] \emph{Finsler--Calabi definite reduction and division spaces.}
 If $W\subset M_2(\mathbb C)$ is a division four-space (no nonzero real
 combination has zero complex determinant), the real and imaginary parts of
 $\det|_W$ form two real symmetric $4\times4$ quadratic forms with no common
@@ -2361,9 +2348,7 @@ has real tensor rank at most five unless it is regular and equivalent to
 $(I,C)$ whose traceless shift $C_0=C-\mu I$ satisfies $C_0^2=\lambda I$ with
 $\lambda\le0$ and $\rk C_0\ge2$. Moreover, if such an exceptional matrix $C$
 remains exceptional under every real rank-one perturbation $C+\tau uv^T$
-($u,v\ne0$), then necessarily $C_0^2=0$ and $C_0u=0$
-(\texttt{\small RealPencilRank5.lean},
-\texttt{\small RealPencilRank5Complete.lean}).
+($u,v\ne0$), then necessarily $C_0^2=0$ and $C_0u=0$.
 
 \item[(iv)] \emph{Complete real invariant-plane theorem.}
 Normalizing an invertible slice to $I$ puts $W$ in block upper-triangular
@@ -2372,12 +2357,8 @@ regimes of the $2\times2$ block maps $(P,Z)$---combining an explicit
 transpose-block certificate, equal and proportional full-block reductions,
 nonproportional invertible block pairs, and rank-deficient reductions driven
 by the real pencil rank-$5$ theorem and perturbation escape---proves
-Theorem~\ref{thm:real-invplane}
-(\texttt{\small real\_invariant\_plane\_\allowbreak rank\_le\_eight}).
-Applied to the $d=2$ singular stratum in $M_2(\mathbb C)$, this completes
-Theorem~\ref{thm:m2c-real}
-(formalized across \texttt{\small RealInvariantPlane.lean} and its four
-companions \texttt{\small RealInvariantPlane\{Equal,\allowbreak FullBlocks,\allowbreak Nonprop,\allowbreak Final\}.lean}).
+Theorem~\ref{thm:real-invplane}. Applied to the $d=2$ singular stratum in
+$M_2(\mathbb C)$, this completes the proof of Theorem~\ref{thm:m2c-real}.
 \end{enumerate}
 
 \section{Open questions}
