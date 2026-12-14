@@ -3,7 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,upref,booktabs,array}
-\usepackage{mathtools,microtype,tikz-cd}
+\usepackage{mathtools,microtype,graphicx,tikz-cd}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
 \hypersetup{pdftitle={The maximal rank of a 4 × 4 × 4 tensor is eight},
@@ -96,10 +97,9 @@ bound $n^2/3+O(n^{3/2})$.
 \paragraph{Formal verification.}
 The equality $\MaxR_{\mathbb C}(4,4,4)=8$ and the real-rank theorems of
 Section~\ref{sec:real} have been verified in Lean~4.36 and cross-checked
-independently with the external kernel verifiers \texttt{con-ron} and
-\texttt{nanoda\_bin}. The proofs use only propositional extensionality,
-classical choice and quotient soundness, contain no unproved placeholders,
-and rely on no trusted external evaluation.
+independently with two external kernel verifiers. The proofs use only
+propositional extensionality, classical choice and quotient soundness, contain
+no unproved placeholders, and rely on no trusted external evaluation.
 
 \paragraph{Field transfer (paper proof).}
 The lower bound works over any field. For the upper bound, embed the
@@ -113,11 +113,20 @@ coefficient field, hence over $\kk$.
 After the reductions of Sections~\ref{sec:pre} and~\ref{sec:der},
 the slice space contains $I$ and a cyclic matrix $M$. Make $M$
 self-adjoint for a suitable symmetric form. Subtracting a general
-self-adjoint rank-one matrix gives simple spectrum, so four diagonal
-units and the subtracted matrix account for $I,M$. Can we use these
-five matrices to give the remaining slices common left and right null
-lines? If the resulting three-by-three pencil has simple spectrum,
-three more terms suffice.
+self-adjoint rank-one matrix gives simple spectrum (splitting the
+quartic determinant surface $\det(\sum_k x_k A_k)=0$ into simple sheets,
+Figure~\ref{fig:quartic-copperplate}), so four diagonal units and the
+subtracted matrix account for $I,M$. Can we use these five matrices to
+give the remaining slices common left and right null lines? If the
+resulting three-by-three pencil has simple spectrum, three more terms
+suffice.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/quartic-copperplate.png}
+\caption{Copperplate rendering of the determinant quartic $\det(xA_1+yA_2+zA_3+A_4+t\,uv^T)=0$ for the split-quaternionic double quadric $Q^2$ (Section~\ref{sec:quadric}). \emph{Left} ($t=0$): the doubled hyperboloid has paired eigenvalues along every regular pencil line $\ell(\theta)$ (vermilion). \emph{Right} ($t=0.85$): a rank-one perturbation $t\,uv^T$ peels the doubled sheet apart into distinct simple sheets pierced transversely by $\ell(\theta)$, the geometric mechanism behind the five-plus-three absorption bound of Section~\ref{sec:absorb}.}
+\label{fig:quartic-copperplate}
+\end{figure}
 
 Section~\ref{sec:absorb} constructs the null lines by lifting from a
 kernel plane selected by a binary Pfaffian. We treat degenerate
@@ -2314,7 +2323,26 @@ and therefore sends the cone of nonzero real rank-one matrices bijectively
 onto $\mathbb R_{>0}\cdot O^-(4)$, the cone of positively scaled
 negative-determinant orthogonal matrices (using $-I_4\in\mathrm{SO}(4)$).
 Thus a real slice space $W\subset M_4(\mathbb R)$ has real rank at most eight
-if and only if $\widehat W$ lies in the span of eight elements of $O^-(4)$.
+if and only if $\widehat W$ lies in the span of eight elements of $O^-(4)$
+(Figure~\ref{fig:hat-duality}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzcd}[column sep=3.4em, row sep=2.5em]
+  W \subset M_2(\mathbb C)
+    \arrow[r, hook, "\operatorname{realify}_2"]
+  & M_4(\mathbb R) \cong \mathbb H \otimes_{\mathbb R} \mathbb H
+    \arrow[r, "\widehat{(\cdot)}", "\sim"']
+  & M_4(\mathbb R) \\
+  & \{uv^T \neq 0\}
+    \arrow[u, hook, "\text{real rank-$1$ cone}"']
+    \arrow[r, "\sim"]
+  & \mathbb R_{>0}\cdot O^-(4)
+    \arrow[u, hook]
+\end{tikzcd}
+\caption{Hat duality for realified $2\times2$ complex slice spaces (Section~\ref{sec:real}). Under the orthogonal isomorphism $X \mapsto \widehat X$ in the quaternion basis $\{L_{e_h}R_{e_k}\}$, nonzero real rank-one matrices correspond bijectively to positively scaled negative-determinant orthogonal matrices $\mathbb R_{>0}\cdot O^-(4)$, reducing Theorem~\ref{thm:m2c-real} to spanning $\widehat W$ by eight elements of $O^-(4)$ (via two orthogonal frames $\{DR\}+\{D'T\}$ in the division stratum and four doublet pairs in the singular $d=1$ stratum).}
+\label{fig:hat-duality}
+\end{figure}
 Every four-space $W\subset M_2(\mathbb C)$ containing a nonzero singular
 matrix either splits via two singular slices with invertible sum (giving a
 real diagonalizable $4+4$ decomposition), lies in the $d=2$ invariant-plane
