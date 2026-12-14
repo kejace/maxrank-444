@@ -2,7 +2,8 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "Maxrank444Challenge.exactMaxRank_444_eight"
+    "Maxrank444Challenge.exactMaxRank_444_eight",
+    "Maxrank444Challenge.m2c_universal_real_rank_le_eight"
   ],
   "definition_names": [],
   "permitted_axioms": [

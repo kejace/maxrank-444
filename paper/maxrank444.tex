@@ -58,6 +58,10 @@ uses a rank-one perturbation of a cyclic slice to obtain five terms.
 A binary Pfaffian selects a plane on which a residual pencil can be
 reduced to three terms. When the plane contains no cyclic vector, the
 determinant surface supplies a different decomposition.
+Over $\mathbb R$, we also prove that every four-slice family of realified
+$2\times2$ complex matrices, and every real four-dimensional matrix space
+in $M_4(\mathbb R)$ containing an invertible slice and preserving a real
+plane, has real tensor rank at most eight.
 \end{abstract}
 
 \section{Introduction}
@@ -90,10 +94,12 @@ complex cubic formats, Buczyński and Michałek \cite{BM} give the
 bound $n^2/3+O(n^{3/2})$.
 
 \paragraph{Formal verification.}
-The equality $\MaxR_{\mathbb C}(4,4,4)=8$ has been verified in Lean~4.
-The proof uses only propositional extensionality, classical choice and
-quotient soundness. It contains no unproved placeholders and relies on
-no trusted external evaluation.
+The equality $\MaxR_{\mathbb C}(4,4,4)=8$ and the real-rank theorems of
+Section~\ref{sec:real} have been verified in Lean~4.36 and cross-checked
+independently with the external kernel verifiers \texttt{con-ron} and
+\texttt{nanoda\_bin}. The proofs use only propositional extensionality,
+classical choice and quotient soundness, contain no unproved placeholders,
+and rely on no trusted external evaluation.
 
 \paragraph{Field transfer (paper proof).}
 The lower bound works over any field. For the upper bound, embed the
@@ -118,7 +124,9 @@ kernel plane selected by a binary Pfaffian. We treat degenerate
 Pfaffians in Section~\ref{sec:pf}, repeated eigenvalues of the residual
 pencil in Section~\ref{sec:cubic}, and planes without cyclic vectors in
 Sections~\ref{sec:noncyclic}--\ref{sec:quadric}. Section~\ref{sec:assembly}
-combines the choices. Throughout, general means on a nonempty Zariski
+combines the choices, and Section~\ref{sec:real} records our kernel-checked
+real-rank theorems for realified $M_2(\mathbb C)$ slice spaces and real
+invariant-plane spaces. Throughout, general means on a nonempty Zariski
 open set. All pairings are bilinear.
 
 \section{Slices, pencils and a sharp example}\label{sec:pre}
@@ -2262,13 +2270,133 @@ by irreducibility, even though their witnesses may differ.
 Proposition~\ref{prop:abs} now gives eight terms.
 \end{proof}
 
+\section{Real rank of complex \texorpdfstring{$2\times2$}{2 x 2} slice spaces}\label{sec:real}
+
+Over the real field, the exterior-algebra witness of
+Proposition~\ref{prop:witness} still forces $\MaxR_{\mathbb R}(4,4,4)\ge8$.
+Let $\operatorname{realify}_2\colon M_2(\mathbb C)\hookrightarrow M_4(\mathbb R)$
+denote the standard realification embedding, replacing each complex entry
+$a+bi$ by the $2\times2$ real block $\smat{a&-b\\b&a}$. In this section we
+record two unconditional real upper bounds that have been formalized and
+3-kernel verified (Lean~4.36, \texttt{con-ron}, and \texttt{nanoda\_bin})
+across the 15 modules (9{,}174 lines) of \texttt{Maxrank444/Real/}
+(commit \texttt{782cced}).
+
+\begin{theorem}[Universal real rank of complex $2\times2$ slice spaces]\label{thm:m2c-real}
+For every four-slice family $T_1,\dots,T_4\in M_2(\mathbb C)$, the realified
+tensor $(\operatorname{realify}_2(T_k))_{k=1}^4$ in $M_4(\mathbb R)$ has
+real tensor rank at most eight.
+\end{theorem}
+
+In the formalization this is exported as
+\texttt{\small Maxrank444Challenge.\allowbreak m2c\_universal\_real\_rank\_le\_eight}
+(via \texttt{\small Maxrank444.Real.\allowbreak m2c\_universal\_rank\_le\_eight}).
+One of its main components is a standalone real-rank theorem valid for
+arbitrary real four-spaces in $M_4(\mathbb R)$:
+
+\begin{theorem}[Complete real invariant-plane theorem]\label{thm:real-invplane}
+Let $U_1,\dots,U_4\in M_4(\mathbb R)$ be a four-slice family whose real span
+contains an invertible matrix and which preserves a real two-plane (more
+generally, maps a fixed real two-plane $P$ into a fixed real two-plane $Q$).
+Then the real tensor rank of $(U_1,\dots,U_4)$ is at most eight.
+\end{theorem}
+
+The proof of Theorem~\ref{thm:m2c-real} assembles four kernel-checked
+ingredients:
+\begin{enumerate}
+\item[(i)] \emph{Hat Duality} (\texttt{\small M2CHatDuality.lean}).
+Identify $\mathbb R^4$ with Hamilton's quaternions $\mathbb H$ in the
+ordered basis $(e_0,e_1,e_2,e_3)=(1,i,j,k)$, and let $L_p,R_q\in M_4(\mathbb R)$
+denote left and right quaternion multiplication. The sixteen products
+$L_{e_h}R_{e_k}$ form an orthogonal basis of $M_4(\mathbb R)$ with Frobenius
+Gram matrix $4I_{16}$. The resulting coordinate map $X\mapsto\widehat X$
+(an orthogonal linear isomorphism of $M_4(\mathbb R)$ after scaling by $2$)
+satisfies
+\[
+ \widehat{uv^T}=\tfrac14 J(L_{Jv}R_u)^T,
+ \qquad J=\diag(1,-1,-1,-1),
+\]
+and therefore sends the cone of nonzero real rank-one matrices bijectively
+onto $\mathbb R_{>0}\cdot O^-(4)$, the cone of positively scaled
+negative-determinant orthogonal matrices (using $-I_4\in\mathrm{SO}(4)$).
+Thus a real slice space $W\subset M_4(\mathbb R)$ has real rank at most eight
+if and only if $\widehat W$ lies in the span of eight elements of $O^-(4)$.
+In \texttt{\small M2CSingularReduction.lean} and
+\texttt{\small M2COneLineNormalForm.lean},
+every four-space $W\subset M_2(\mathbb C)$ containing a nonzero singular
+matrix either splits via two singular slices with invertible sum (giving a
+real diagonalizable $4+4$ decomposition), lies in the $d=2$ invariant-plane
+stratum, or reduces to the singular $d=1$ normal form $W_{\mathrm{nf}}(f_1,f_2)$
+(including the residual space $W_0$ at $f_1=0$). Hat duality and complex
+outer-product doublets supply three exact eight-term certificates
+(\texttt{\small M2CVerticalLineRank8.lean},
+\texttt{\small M2CDoubletCertificate.lean},
+\texttt{\small M2CDoubletAssembly.lean}) covering all parameter regimes of
+$W_{\mathrm{nf}}(f_1,f_2)$ and $W_0$.
+
+\item[(ii)] \emph{Finsler--Calabi definite reduction}
+(\texttt{\small M2CDefiniteReduction.lean},
+\texttt{\small M2CDivisionRank8.lean}).
+If $W\subset M_2(\mathbb C)$ is a division four-space (no nonzero real
+combination has zero complex determinant), the real and imaginary parts of
+$\det|_W$ form two real symmetric $4\times4$ quadratic forms with no common
+nontrivial zero. By the Finsler--Calabi theorem, a real linear combination of
+the two forms is positive definite; simultaneous diagonalization transforms
+$\det|_W$ into $\sum_{j=0}^3 c_j x_j^2$ with $c_j\in\mathbb C^\times$.
+Combined with the classification of complex linear determinant-preserving
+maps on $M_2(\mathbb C)$ ($X\mapsto AXB$ or $X\mapsto AX^TB$ with
+$\det(AB)=1$), every division four-space is equivalent to the four-phase
+normal form
+\[
+ \operatorname{span}_{\mathbb R}\{L_{e_j}R_{q_j}:0\le j\le 3\}
+\]
+with nonzero complex right phases $q_j\in\mathbb C^\times\subset\mathbb H$.
+Any four nonzero complex phases are covered columnwise by two real orthogonal
+$4\times4$ quaternion frames, yielding an explicit eight-term real
+decomposition.
+
+\item[(iii)] \emph{Real $4\times4$ pencil rank-$5$ theorem and perturbation escape.}
+Every real $4\times4$ matrix pencil $(A,B)$, whether regular or singular,
+has real tensor rank at most five unless it is regular and equivalent to
+$(I,C)$ whose traceless shift $C_0=C-\mu I$ satisfies $C_0^2=\lambda I$ with
+$\lambda\le0$ and $\rk C_0\ge2$. Moreover, if such an exceptional matrix $C$
+remains exceptional under every real rank-one perturbation $C+\tau uv^T$
+($u,v\ne0$), then necessarily $C_0^2=0$ and $C_0u=0$
+(\texttt{\small RealPencilRank5.lean},
+\texttt{\small RealPencilRank5Complete.lean}).
+
+\item[(iv)] \emph{Complete real invariant-plane theorem.}
+Normalizing an invertible slice to $I$ puts $W$ in block upper-triangular
+form $\smat{P&Y\\0&Z}$ with $P(I)=Z(I)=I_2$. Exhausting all real linear
+regimes of the $2\times2$ block maps $(P,Z)$---combining an explicit
+transpose-block certificate, equal and proportional full-block reductions,
+nonproportional invertible block pairs, and rank-deficient reductions driven
+by the real pencil rank-$5$ theorem and perturbation escape---proves
+Theorem~\ref{thm:real-invplane}
+(\texttt{\small real\_invariant\_plane\_\allowbreak rank\_le\_eight}).
+Applied to the $d=2$ singular stratum in $M_2(\mathbb C)$, this completes
+Theorem~\ref{thm:m2c-real}
+(formalized across \texttt{\small RealInvariantPlane.lean} and its four
+companions \texttt{\small RealInvariantPlane\{Equal,\allowbreak FullBlocks,\allowbreak Nonprop,\allowbreak Final\}.lean}).
+\end{enumerate}
+
 \section{Open questions}
 What is the maximal rank of a real $4\times4\times4$ tensor?
-The exterior-algebra example still gives a lower bound of eight.
-The upper-bound argument, however, requires more than the existence
-of complex solutions. For which real four-dimensional matrix spaces
-can one choose the perturbation and the residual pencil of
-Section~\ref{sec:absorb} so that both have simple real spectra?
+The exterior-algebra example gives $\MaxR_{\mathbb R}(4,4,4)\ge8$, and
+Theorems~\ref{thm:m2c-real} and~\ref{thm:real-invplane} establish the upper
+bound of eight for all realified $M_2(\mathbb C)$ four-spaces and all real
+invariant-plane spaces. The complex upper-bound argument of
+Section~\ref{sec:absorb}, however, requires more than the existence of
+complex solutions: both the perturbation $F=M-uu^*$ and the residual
+$3\times3$ pencil must attain simple real spectra. Two obstructions remain
+open for full $\MaxR_{\mathbb R}(4,4,4)=8$:
+\begin{enumerate}
+\item[(a)] non-$M_2(\mathbb C)$ real four-spaces whose binary Pfaffian
+$q_\omega$ has nonpositive discriminant for every nonsingular
+$\omega\in\Sigma_M$; and
+\item[(b)] an unconditional real version of condition~(C3) (simple real
+spectrum of the quotient cubic) on non-$M_2(\mathbb C)$ real division spaces.
+\end{enumerate}
 
 \begin{thebibliography}{99}
 \bibitem{AL} M. D. Atkinson and S. Lloyd,

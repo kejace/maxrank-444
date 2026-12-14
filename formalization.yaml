@@ -102,6 +102,12 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
       literature_dependencies: []
+    - declaration: "Maxrank444Challenge.m2c_universal_real_rank_le_eight"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
 
 automation:
   methods:
@@ -141,5 +147,10 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Backed by Maxrank444.exactMaxRank_444_eight."
+    - source: "Universal real M₂(ℂ) rank-8 theorem (Hat Duality, Calabi definite reduction, and real invariant-plane bound)"
+      lean: "Maxrank444Challenge.m2c_universal_real_rank_le_eight"
+      module: "Challenge"
+      status: "proved"
+      note: "Backed by Maxrank444.Real.m2c_universal_rank_le_eight (also proving real_invariant_plane_rank_le_eight and real_pencil_rank_le_five internally)."
 
 acknowledgements: "Built with Lean 4 (v4.36.0), Mathlib, and Palomar Registry tooling."
