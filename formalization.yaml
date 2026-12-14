@@ -3,11 +3,15 @@ version: "v0.4"
 project:
   name: "The maximal rank of a 4 × 4 × 4 tensor is eight"
   description: >-
-    Complete pure-Mathlib Lean 4 formalization proving that the maximal tensor rank of a
-    complex 4 × 4 × 4 tensor is exactly 8 (one above Lickteig's generic rank 7), together
-    with the sub-format upper bound MaxR_ℂ(4, 4, 3) ≤ 7 and the unconditional real
-    rank-8 upper bound for every realified M₂(ℂ) four-slice space (via Hat Duality,
-    Finsler–Calabi definite reduction, and the complete real invariant-plane theorem).
+    Pure-Mathlib Lean 4 formalization of two selected theorems in Challenge.lean:
+    (1) Theorem 1.1, that the maximal tensor rank of a complex 4 × 4 × 4 tensor is
+    exactly 8 (combining a from-scratch Lean formalization of the Open Math Results
+    exterior-algebra lower-bound witness and substitution argument with an independent
+    proof of the sharp upper bound MaxR_ℂ(4, 4, 4) ≤ 8 to establish exact equality);
+    and (2) Theorem 10.1, an independent unconditional real rank-8 upper bound for
+    every realified M₂(ℂ) four-slice space (via Hat Duality, Finsler–Calabi definite
+    reduction, and the complete real invariant-plane Theorem 10.2). The library also
+    proves the sub-format upper bound MaxR_ℂ(4, 4, 3) ≤ 7 internally in Maxrank444.lean.
     Verified across Lean 4.36 module files using only standard foundational axioms.
   license: "Apache-2.0"
   authors:
@@ -26,17 +30,39 @@ classification:
     - "14L30"
 
 sources:
+  - title: "Improved bounds 8 <= MaxR_C(4,4,4) <= 9 and complete singular-slice classification for 4x4x4 complex tensors"
+    authors:
+      - "Open Math Results"
+    id: "https://github.com/kolinhuang0427/open-math-results/tree/main/targets/atkinson-1980-max-rank-4x4x4-c"
+    type: "preprint"
+    location: "Complex lower bound MaxR_ℂ(4, 4, 4) ≥ 8 (exterior-algebra witness and substitution argument)"
+    relationship: "adapts"
+    note: >-
+      Substantive mathematical source for the complex lower bound MaxR_ℂ(4, 4, 4) ≥ 8:
+      this formalization adapts and proves from first principles in Lean 4 the
+      exterior-algebra witness and substitution argument of this manuscript. The sharp
+      complex upper bound MaxR_ℂ(4, 4, 4) ≤ 8, the resulting exact equality
+      MaxR_ℂ(4, 4, 4) = 8, and the real rank-8 theorem for realified M₂(ℂ) four-slice
+      spaces are independent contributions of the companion manuscript below.
+    author_endorsement: "not-contacted"
   - title: "The maximal rank of a 4 × 4 × 4 tensor is eight"
     authors:
       - "Kristoffer Josefsson"
     contributors:
       - name: "Kristoffer Josefsson"
         role: "author"
-    id: "maxrank-444-2026"
-    type: "original-proof"
-    location: "paper/maxrank444.tex (Theorems 1.1 and 10.1)"
-    relationship: "other"
-    note: "Companion 27-page manuscript included under paper/. Challenge.lean pins Theorem 1.1 (MaxR_ℂ(4,4,4) = 8) and Theorem 10.1 (universal real rank ≤ 8 for realified M₂(ℂ) four-slice spaces); the classical three-slice reduction Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) and the complete real invariant-plane Theorem 10.2 are proved independently inside the library as internal ingredients."
+    id: "paper/maxrank444.tex (this repository)"
+    type: "preprint"
+    location: "Theorems 1.1 and 10.1 (independent complex upper bound, exact equality, and real rank theorem)"
+    relationship: "formalizes"
+    note: >-
+      Companion 27-page manuscript included under paper/. Presents the independent proof
+      of the sharp complex upper bound MaxR_ℂ(4, 4, 4) ≤ 8, combines it with the adapted
+      Open Math Results lower bound to obtain exact equality MaxR_ℂ(4, 4, 4) = 8
+      (Theorem 1.1), and independently proves the universal real rank-8 upper bound for
+      realified M₂(ℂ) four-slice spaces (Theorem 10.1, via Theorem 10.2). Proposition 2.2
+      (MaxR_ℂ(4, 4, 3) ≤ 7) is proved independently inside Maxrank444.lean as an internal
+      ingredient.
     license: "Apache-2.0"
     author_endorsement: "participated"
   - title: "Typical tensorial rank"
@@ -75,14 +101,6 @@ sources:
     relationship: "background"
     note: "Classical complex maximal-rank upper bound MaxR_ℂ(4,4,4) ≤ 10."
     author_endorsement: "not-contacted"
-  - title: "Improved bounds 8 <= MaxR_C(4,4,4) <= 9 and complete singular-slice classification for 4x4x4 complex tensors"
-    authors:
-      - "Open Math Results"
-    id: "https://github.com/kolinhuang0427/open-math-results/tree/main/targets/atkinson-1980-max-rank-4x4x4-c"
-    type: "preprint"
-    relationship: "background"
-    note: "Unpublished 2026 manuscript proposing the interval [8, 9] over ℂ. Our lower bound uses its exterior-algebra witness and substitution argument (proved in Lean from scratch); our upper bound MaxR_ℂ(4,4,4) ≤ 8 is independent."
-    author_endorsement: "not-contacted"
 
 related_formalizations: []
 
@@ -100,7 +118,9 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
-      literature_dependencies: []
+      literature_dependencies:
+        - statement: "Lower bound MaxR_ℂ(4, 4, 4) ≥ 8 via exterior-algebra witness and substitution argument (proved from scratch in Lean 4, not assumed as an axiom)"
+          source: "Improved bounds 8 <= MaxR_C(4,4,4) <= 9 and complete singular-slice classification for 4x4x4 complex tensors"
     - declaration: "Maxrank444Challenge.m2c_universal_real_rank_le_eight"
       file: "Challenge.lean"
       sorry_count: 0
@@ -141,12 +161,12 @@ review:
 alignment:
   namespace: "Maxrank444Challenge"
   statements:
-    - source: "Theorem 1.1 (Exact maximal rank of complex 4 × 4 × 4 tensors is 8)"
+    - source: "Theorem 1.1 (Exact maximal rank of complex 4 × 4 × 4 tensors is 8: lower bound adapted from Open Math Results; upper bound MaxR_ℂ(4, 4, 4) ≤ 8 and exact equality independent)"
       lean: "Maxrank444Challenge.exactMaxRank_444_eight"
       module: "Challenge"
       status: "proved"
-      note: "Backed by Maxrank444.exactMaxRank_444_eight."
-    - source: "Theorem 10.1 (Universal real rank ≤ 8 for realified M₂(ℂ) four-slice spaces via Hat Duality, Finsler–Calabi definite reduction, and the complete real invariant-plane Theorem 10.2)"
+      note: "Backed by Maxrank444.exactMaxRank_444_eight (proving both the adapted lower bound and the independent upper bound from scratch in Lean 4)."
+    - source: "Theorem 10.1 (Independent universal real rank ≤ 8 for realified M₂(ℂ) four-slice spaces via Hat Duality, Finsler–Calabi definite reduction, and Theorem 10.2)"
       lean: "Maxrank444Challenge.m2c_universal_real_rank_le_eight"
       module: "Challenge"
       status: "proved"
