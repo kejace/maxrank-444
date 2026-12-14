@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,upref,booktabs,array}
-\usepackage{mathtools,microtype,graphicx,tikz-cd}
+\usepackage{mathtools,microtype,tikz-cd}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
@@ -113,20 +113,11 @@ coefficient field, hence over $\kk$.
 After the reductions of Sections~\ref{sec:pre} and~\ref{sec:der},
 the slice space contains $I$ and a cyclic matrix $M$. Make $M$
 self-adjoint for a suitable symmetric form. Subtracting a general
-self-adjoint rank-one matrix gives simple spectrum (splitting the
-quartic determinant surface $\det(\sum_k x_k A_k)=0$ into simple sheets,
-Figure~\ref{fig:quartic-copperplate}), so four diagonal units and the
-subtracted matrix account for $I,M$. Can we use these five matrices to
-give the remaining slices common left and right null lines? If the
-resulting three-by-three pencil has simple spectrum, three more terms
-suffice.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.94\textwidth]{figures/quartic-copperplate.png}
-\caption{Copperplate rendering of the determinant quartic $\det(xA_1+yA_2+zA_3+A_4+t\,uv^T)=0$ for the split-quaternionic double quadric $Q^2$ (Section~\ref{sec:quadric}). \emph{Left} ($t=0$): the doubled hyperboloid has paired eigenvalues along every regular pencil line $\ell(\theta)$ (vermilion). \emph{Right} ($t=0.85$): a rank-one perturbation $t\,uv^T$ peels the doubled sheet apart into distinct simple sheets pierced transversely by $\ell(\theta)$, the geometric mechanism behind the five-plus-three absorption bound of Section~\ref{sec:absorb}.}
-\label{fig:quartic-copperplate}
-\end{figure}
+self-adjoint rank-one matrix gives simple spectrum, so four diagonal
+units and the subtracted matrix account for $I,M$. Can we use these
+five matrices to give the remaining slices common left and right null
+lines? If the resulting three-by-three pencil has simple spectrum,
+three more terms suffice.
 
 Section~\ref{sec:absorb} constructs the null lines by lifting from a
 kernel plane selected by a binary Pfaffian. We treat degenerate
