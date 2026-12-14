@@ -5,11 +5,10 @@ project:
   description: >-
     Complete pure-Mathlib Lean 4 formalization proving that the maximal tensor rank of a
     complex 4 × 4 × 4 tensor is exactly 8 (one above Lickteig's generic rank 7), together
-    with the sub-format upper bound MaxR_ℂ(4, 4, 3) ≤ 7. The lower bound is attained by
-    exterior multiplication on two generators; the upper bound combines rank-one absorption
-    on cyclic slices, binary Pfaffian selection, discriminant strata, moving/fixed root
-    closure, and noncyclic determinant-surface geometry across Lean 4.36 module files
-    using only standard foundational axioms.
+    with the sub-format upper bound MaxR_ℂ(4, 4, 3) ≤ 7 and the unconditional real
+    rank-8 upper bound for every realified M₂(ℂ) four-slice space (via Hat Duality,
+    Finsler–Calabi definite reduction, and the complete real invariant-plane theorem).
+    Verified across Lean 4.36 module files using only standard foundational axioms.
   license: "Apache-2.0"
   authors:
     - "Kristoffer Josefsson"
@@ -35,9 +34,9 @@ sources:
         role: "author"
     id: "maxrank-444-2026"
     type: "original-proof"
-    location: "paper/maxrank444.tex (Theorem 1.1)"
+    location: "paper/maxrank444.tex (Theorems 1.1 and 10.1)"
     relationship: "other"
-    note: "Companion 32-page manuscript included under paper/. Challenge.lean pins Theorem 1.1 (MaxR_ℂ(4,4,4) = 8); the classical three-slice reduction Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) is proved independently inside the library as an internal ingredient."
+    note: "Companion 27-page manuscript included under paper/. Challenge.lean pins Theorem 1.1 (MaxR_ℂ(4,4,4) = 8) and Theorem 10.1 (universal real rank ≤ 8 for realified M₂(ℂ) four-slice spaces); the classical three-slice reduction Proposition 2.2 (MaxR_ℂ(4,4,3) ≤ 7) and the complete real invariant-plane Theorem 10.2 are proved independently inside the library as internal ingredients."
     license: "Apache-2.0"
     author_endorsement: "participated"
   - title: "Typical tensorial rank"
@@ -147,7 +146,7 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Backed by Maxrank444.exactMaxRank_444_eight."
-    - source: "Universal real M₂(ℂ) rank-8 theorem (Hat Duality, Calabi definite reduction, and real invariant-plane bound)"
+    - source: "Theorem 10.1 (Universal real rank ≤ 8 for realified M₂(ℂ) four-slice spaces via Hat Duality, Finsler–Calabi definite reduction, and the complete real invariant-plane Theorem 10.2)"
       lean: "Maxrank444Challenge.m2c_universal_real_rank_le_eight"
       module: "Challenge"
       status: "proved"
